@@ -28,6 +28,23 @@ bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-tem
 > **Windows Users:** Run this command inside **Git Bash** (installed automatically with Git for Windows) or **WSL** (Windows Subsystem for Linux). Standard Windows CMD and PowerShell do not support Bash scripts natively.
 
 
+## How to Run & Alias (`ai-init`)
+
+Run the interactive setup wizard directly from any project directory:
+
+```bash
+bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
+```
+
+For frequent use, add an alias to your `~/.zshrc` or `~/.bashrc`:
+
+```bash
+alias ai-init='bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)'
+```
+
+Then simply run `ai-init` in any folder!
+
+
 ## Supported Technology Stacks
 
 The generator script comes pre-configured with optimized context files (`system-prompt.md`, `development.md`, `.gitignore`) and boilerplate files for the following stacks:
@@ -63,23 +80,6 @@ The generator script comes pre-configured with optimized context files (`system-
     ├── objectives.md        # Product vision, core features, and out-of-scope boundaries
     └── system-prompt.md     # AI Engineer persona, full tech stack, and coding constraints
 ```
-
-
-## 🚀 How to Run & Alias (`ai-init`)
-
-Run the interactive setup wizard directly from any project directory:
-
-```bash
-bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
-```
-
-For frequent use, add an alias to your `~/.zshrc` or `~/.bashrc`:
-
-```bash
-alias ai-init='bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)'
-```
-
-Then simply run `ai-init` in any folder!
 
 
 ## How to Prompt the AI Agent
