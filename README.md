@@ -22,7 +22,6 @@ Run the interactive setup wizard directly from any project directory:
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
 ```
-![Running](./ai-ready-context-template-engine-play.gif)
 
 For frequent use, save a permanent alias in your shell config (`~/.zshrc` on macOS or `~/.bashrc` on Linux):
 
