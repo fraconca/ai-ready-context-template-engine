@@ -456,6 +456,8 @@ EOF
 case "$STACK_CHOICE" in
     1)
         # Static HTML, CSS, JS (AI & SEO Ready)
+        mkdir -p "$TARGET_DIR/src/assets/images"
+        touch "$TARGET_DIR/src/assets/images/.gitkeep"
         cat << EOF > "$TARGET_DIR/src/index.html"
 <!DOCTYPE html>
 <html lang="en">
