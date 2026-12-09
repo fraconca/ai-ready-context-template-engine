@@ -53,10 +53,27 @@ if command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
 fi
 
 if [ "$HAS_GUM" = true ]; then
+    # Standardize Charmbracelet gum theme: Purple, Yellow, White on dark background
+    export GUM_INPUT_PROMPT_FOREGROUND="99"
+    export GUM_INPUT_CURSOR_FOREGROUND="220"
+    export GUM_INPUT_PLACEHOLDER_FOREGROUND="245"
+    export GUM_INPUT_TEXT_FOREGROUND="255"
+
+    export GUM_CHOOSE_HEADER_FOREGROUND="220"
+    export GUM_CHOOSE_CURSOR_FOREGROUND="220"
+    export GUM_CHOOSE_SELECTED_FOREGROUND="99"
+    export GUM_CHOOSE_ITEM_FOREGROUND="255"
+
+    export GUM_CONFIRM_PROMPT_FOREGROUND="255"
+    export GUM_CONFIRM_SELECTED_BACKGROUND="99"
+    export GUM_CONFIRM_SELECTED_FOREGROUND="255"
+    export GUM_CONFIRM_UNSELECTED_BACKGROUND="236"
+    export GUM_CONFIRM_UNSELECTED_FOREGROUND="255"
+
     gum style \
-        --foreground 212 --border-foreground 99 --border rounded \
+        --foreground 255 --background 0 --border-foreground 99 --border rounded \
         --align center --width 54 --margin "1 0" --padding "1 2" \
-        "AI-Context Workspace Template Engine" \
+        "$(gum style --foreground 220 --bold 'AI-Context Workspace Template Engine')" \
         "Initialize a standardized AI-ready project template."
 else
     echo -e "${GREEN}"

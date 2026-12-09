@@ -66,7 +66,7 @@ The generator script comes pre-configured with optimized context files (`system-
 You can initialize this structure in your local environment using the remote one-liner below:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh | bash
+bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
 ```
 
 > [!TIP]
