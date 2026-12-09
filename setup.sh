@@ -9,15 +9,13 @@ RED='\033[0;31m'
 NC='\033[0;30m' # No Color
 RESET='\033[0m'
 
-# --- Detect or Temporarily Fetch Charmbracelet gum for Rich TUI ---
+# --- Detect or Cache Charmbracelet gum for Rich TUI ---
 HAS_GUM=false
-GUM_TMP_DIR=""
-cleanup_gum() {
-    if [ -n "$GUM_TMP_DIR" ] && [ -d "$GUM_TMP_DIR" ]; then
-        rm -rf "$GUM_TMP_DIR"
-    fi
-}
-trap cleanup_gum EXIT
+GUM_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/ai-context-template/bin"
+
+if [ -x "$GUM_CACHE_DIR/gum" ]; then
+    export PATH="$GUM_CACHE_DIR:$PATH"
+fi
 
 if ! command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
     OS_TYPE=$(uname -s)
@@ -37,14 +35,16 @@ if ! command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
         GUM_VER="0.14.5"
         GUM_URL="https://github.com/charmbracelet/gum/releases/download/v${GUM_VER}/gum_${GUM_VER}_${GUM_OS}_${GUM_ARCH}.tar.gz"
         GUM_TMP_DIR=$(mktemp -d 2>/dev/null || echo "/tmp/gum_$$")
-        mkdir -p "$GUM_TMP_DIR"
+        mkdir -p "$GUM_TMP_DIR" "$GUM_CACHE_DIR"
         if curl -sSL --connect-timeout 5 "$GUM_URL" | tar -xz -C "$GUM_TMP_DIR" 2>/dev/null; then
             GUM_BIN=$(find "$GUM_TMP_DIR" -name "gum" -type f 2>/dev/null | head -n 1)
             if [ -n "$GUM_BIN" ]; then
-                chmod +x "$GUM_BIN"
-                export PATH="$(dirname "$GUM_BIN"):$PATH"
+                mv "$GUM_BIN" "$GUM_CACHE_DIR/gum"
+                chmod +x "$GUM_CACHE_DIR/gum"
+                export PATH="$GUM_CACHE_DIR:$PATH"
             fi
         fi
+        rm -rf "$GUM_TMP_DIR"
     fi
 fi
 
