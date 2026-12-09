@@ -1,6 +1,6 @@
 # ⚡ AI-Ready Context Template Engine
 
-https://github.com/fraconca/ai-ready-context-template-engine/raw/main/ai-ready-context-template-engine-play.mp4
+<img src="./ai-ready-context-template-engine-play.gif" width="100%" alt="AI-Ready Context Template Engine" />
 
 <div align="center">
 
