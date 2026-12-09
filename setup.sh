@@ -9,8 +9,45 @@ RED='\033[0;31m'
 NC='\033[0;30m' # No Color
 RESET='\033[0m'
 
-# --- Detect Charmbracelet gum for Rich TUI (with automatic fallback) ---
+# --- Detect or Temporarily Fetch Charmbracelet gum for Rich TUI ---
 HAS_GUM=false
+GUM_TMP_DIR=""
+cleanup_gum() {
+    if [ -n "$GUM_TMP_DIR" ] && [ -d "$GUM_TMP_DIR" ]; then
+        rm -rf "$GUM_TMP_DIR"
+    fi
+}
+trap cleanup_gum EXIT
+
+if ! command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
+    OS_TYPE=$(uname -s)
+    ARCH_TYPE=$(uname -m)
+    case "$OS_TYPE" in
+        Darwin) GUM_OS="Darwin" ;;
+        Linux)  GUM_OS="Linux" ;;
+        *)      GUM_OS="" ;;
+    esac
+    case "$ARCH_TYPE" in
+        x86_64|amd64) GUM_ARCH="x86_64" ;;
+        arm64|aarch64) GUM_ARCH="arm64" ;;
+        *) GUM_ARCH="" ;;
+    esac
+
+    if [ -n "$GUM_OS" ] && [ -n "$GUM_ARCH" ]; then
+        GUM_VER="0.14.5"
+        GUM_URL="https://github.com/charmbracelet/gum/releases/download/v${GUM_VER}/gum_${GUM_VER}_${GUM_OS}_${GUM_ARCH}.tar.gz"
+        GUM_TMP_DIR=$(mktemp -d 2>/dev/null || echo "/tmp/gum_$$")
+        mkdir -p "$GUM_TMP_DIR"
+        if curl -sSL --connect-timeout 5 "$GUM_URL" | tar -xz -C "$GUM_TMP_DIR" 2>/dev/null; then
+            GUM_BIN=$(find "$GUM_TMP_DIR" -name "gum" -type f 2>/dev/null | head -n 1)
+            if [ -n "$GUM_BIN" ]; then
+                chmod +x "$GUM_BIN"
+                export PATH="$(dirname "$GUM_BIN"):$PATH"
+            fi
+        fi
+    fi
+fi
+
 if command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
     HAS_GUM=true
 fi
