@@ -11,13 +11,8 @@
 
 </div>
 
----
-
 A standardized, production-ready project workspace structure optimized for **AI-Assisted Development**. This template establishes an architecture-first documentation approach, making it universally compatible with advanced AI agents, autonomous coders, and AI-powered IDEs (such as Cursor, Windsurf, Claude Projects, and OpenAI GPTs). By enforcing an English-first, LLM-indexed folder structure (`llms.txt` + `.ai/`), any AI agent can instantly ingest the repository, understand its constraints, track the changelog, and start coding immediately without hallucinating or losing context.
 
-![Running](./ai-ready-context-template-engine-play.gif)
-
----
 
 ## How to Run and Initialize Your Workspace
 
@@ -27,10 +22,10 @@ You can initialize this structure in your local environment using the remote one
 bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
 ```
 
+![Running](./ai-ready-context-template-engine-play.gif)
+
 > [!TIP]
 > **Windows Users:** Run this command inside **Git Bash** (installed automatically with Git for Windows) or **WSL** (Windows Subsystem for Linux). Standard Windows CMD and PowerShell do not support Bash scripts natively.
-
----
 
 
 ## Supported Technology Stacks
@@ -48,7 +43,6 @@ The generator script comes pre-configured with optimized context files (`system-
 9. **Ruby (Rails / Sinatra)** — Sinatra Web API, Gemfile, and Bundler configuration.
 10. **Liquid (Shopify Storefront)** — Shopify Theme structure with Skeleton Theme.
 
----
 
 ## Workspace Architecture
 
@@ -70,7 +64,6 @@ The generator script comes pre-configured with optimized context files (`system-
     └── system-prompt.md     # AI Engineer persona, full tech stack, and coding constraints
 ```
 
----
 
 ## 🚀 How to Run & Alias (`ai-init`)
 
@@ -88,7 +81,6 @@ alias ai-init='bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-re
 
 Then simply run `ai-init` in any folder!
 
----
 
 ## How to Prompt the AI Agent
 
@@ -106,7 +98,6 @@ Before starting your development cycle, update these files with your specific pr
 > [!IMPORTANT]
 > **Clean Up & Modify:** The script generates basic boilerplate skeleton files in the `src/` folder (such as `main.py`, `main.go`, or Next.js route files) to help verify your setup. Feel free to modify, rewrite, or delete any of these initial code files to fit your project's specific architecture.
 
----
 
 ## FAQ (Frequently Asked Questions)
 
@@ -124,7 +115,6 @@ While agents are getting better at codebase retrieval (RAG), they still lack bus
 #### Does this scale to large codebases (e.g., monorepos or dozens of libraries)?
 Yes! For monorepos or multi-project structures, you can host a main `llms.txt` at the root that maps to subfolders, and each sub-project can have its own `.ai/` context folder. This maintains a clean, modular hierarchy that agents can traverse on-demand without overloading their context window.
 
----
 
 ## 📄 License
 This template is open-source and available under the [MIT License](LICENSE).
