@@ -9,20 +9,34 @@ RED='\033[0;31m'
 NC='\033[0;30m' # No Color
 RESET='\033[0m'
 
-echo -e "${GREEN}"
-echo '    ___    ____   ____                 __      '
-echo '   /   |  /  _/  / __ \ ___  ____ _ __/ /_  __ '
-echo '  / /| |  / /   / /_/ // _ \/ __ `/ _  / / / / '
-echo ' / ___ |_/ /   / _, _//  __/ /_/ / /_/ / /_/ /  '
-echo '/_/  |_/___/  /_/ |_| \___/\__,_/\__,_/\__, /   '
-echo '                                      /____/    '
-echo -e "${RESET}"
+# --- Detect Charmbracelet gum for Rich TUI (with automatic fallback) ---
+HAS_GUM=false
+if command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
+    HAS_GUM=true
+fi
 
-echo -e "${CYAN}====================================================${RESET}"
-echo -e "${GREEN}        AI-Context Workspace Template Engine        ${RESET}"
-echo -e "${CYAN}====================================================${RESET}"
-echo -e "Initialize a standardized AI-ready project template."
-echo ""
+if [ "$HAS_GUM" = true ]; then
+    gum style \
+        --foreground 212 --border-foreground 99 --border rounded \
+        --align center --width 54 --margin "1 0" --padding "1 2" \
+        "AI-Context Workspace Template Engine" \
+        "Initialize a standardized AI-ready project template."
+else
+    echo -e "${GREEN}"
+    echo '    ___    ____   ____                 __      '
+    echo '   /   |  /  _/  / __ \ ___  ____ _ __/ /_  __ '
+    echo '  / /| |  / /   / /_/ // _ \/ __ `/ _  / / / / '
+    echo ' / ___ |_/ /   / _, _//  __/ /_/ / /_/ / /_/ /  '
+    echo '/_/  |_/___/  /_/ |_| \___/\__,_/\__,_/\__, /   '
+    echo '                                      /____/    '
+    echo -e "${RESET}"
+
+    echo -e "${CYAN}====================================================${RESET}"
+    echo -e "${GREEN}        AI-Context Workspace Template Engine        ${RESET}"
+    echo -e "${CYAN}====================================================${RESET}"
+    echo -e "Initialize a standardized AI-ready project template."
+    echo ""
+fi
 
 # --- Safe Input Function for Interactive/Piped Environments ---
 safe_read() {
@@ -54,7 +68,11 @@ safe_read() {
 }
 
 # 1. Ask for Project Name / Location
-safe_read "📁 Enter project folder name (leave empty to initialize in current directory): " PROJECT_NAME ""
+if [ "$HAS_GUM" = true ]; then
+    PROJECT_NAME=$(gum input --placeholder "my-ai-project (leave empty for current dir)" --prompt "📁 Project folder: ")
+else
+    safe_read "📁 Enter project folder name (leave empty to initialize in current directory): " PROJECT_NAME ""
+fi
 
 TARGET_DIR="."
 if [ ! -z "$PROJECT_NAME" ]; then
@@ -68,21 +86,45 @@ if [ ! -z "$PROJECT_NAME" ]; then
 fi
 
 # 2. Choose Tech Stack
-echo -e "\n${BLUE}Select your primary technology stack:${RESET}"
-echo "  1) Standard / Static HTML, CSS, JS"
-echo "  2) TypeScript / Next.js"
-echo "  3) Python (AI/Agent/Data Science)"
-echo "  4) Go (Golang)"
-echo "  5) Node.js (Backend / Express / Fastify)"
-echo "  6) PHP (Laravel / Vanilla)"
-echo "  7) Java (Spring Boot / Maven)"
-echo "  8) .NET (C# / Web API)"
-echo "  9) Ruby (Rails / Sinatra)"
-echo "  10) Liquid (Shopify Storefront)"
-safe_read "Selection (1-10) [default: 1]: " STACK_CHOICE "1"
+if [ "$HAS_GUM" = true ]; then
+    STACK_LABEL=$(gum choose --header "Select your primary technology stack:" \
+        "1) Standard / Static HTML, CSS, JS" \
+        "2) TypeScript / Next.js" \
+        "3) Python (AI/Agent/Data Science)" \
+        "4) Go (Golang)" \
+        "5) Node.js (Backend / Express / Fastify)" \
+        "6) PHP (Laravel / Vanilla)" \
+        "7) Java (Spring Boot / Maven)" \
+        "8) .NET (C# / Web API)" \
+        "9) Ruby (Rails / Sinatra)" \
+        "10) Liquid (Shopify Storefront)")
+    STACK_CHOICE="${STACK_LABEL%%)*}"
+    STACK_CHOICE="${STACK_CHOICE:-1}"
+else
+    echo -e "\n${BLUE}Select your primary technology stack:${RESET}"
+    echo "  1) Standard / Static HTML, CSS, JS"
+    echo "  2) TypeScript / Next.js"
+    echo "  3) Python (AI/Agent/Data Science)"
+    echo "  4) Go (Golang)"
+    echo "  5) Node.js (Backend / Express / Fastify)"
+    echo "  6) PHP (Laravel / Vanilla)"
+    echo "  7) Java (Spring Boot / Maven)"
+    echo "  8) .NET (C# / Web API)"
+    echo "  9) Ruby (Rails / Sinatra)"
+    echo "  10) Liquid (Shopify Storefront)"
+    safe_read "Selection (1-10) [default: 1]: " STACK_CHOICE "1"
+fi
 
 # 3. Ask for Git Initialization
-safe_read "🗂️  Initialize Git repository inside target folder? (y/n) [default: y]: " GIT_CHOICE "y"
+if [ "$HAS_GUM" = true ]; then
+    if gum confirm "🗂️  Initialize Git repository inside target folder?" --default=true; then
+        GIT_CHOICE="y"
+    else
+        GIT_CHOICE="n"
+    fi
+else
+    safe_read "🗂️  Initialize Git repository inside target folder? (y/n) [default: y]: " GIT_CHOICE "y"
+fi
 
 case "$STACK_CHOICE" in
     2)
