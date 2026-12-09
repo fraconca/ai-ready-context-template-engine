@@ -24,13 +24,15 @@ bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-tem
 ```
 ![Running](./ai-ready-context-template-engine-play.gif)
 
-For frequent use, add an alias to your `~/.zshrc` or `~/.bashrc`:
+For frequent use, save a permanent alias in your shell config (`~/.zshrc` on macOS or `~/.bashrc` on Linux):
 
 ```bash
-alias ai-init='bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)'
+echo "alias ai-init='bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)'" >> ~/.zshrc && source ~/.zshrc
 ```
 
-Then simply run `ai-init` in any folder!
+*(Replace `~/.zshrc` with `~/.bashrc` if you use Bash.)*
+
+Then simply run `ai-init` in any folder, even after restarting your terminal!
 
 > [!TIP]
 > **Windows Users:** Run this command inside **Git Bash** (installed automatically with Git for Windows) or **WSL** (Windows Subsystem for Linux). Standard Windows CMD and PowerShell do not support Bash scripts natively.
