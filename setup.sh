@@ -285,6 +285,11 @@ esac
 
 echo -e "\n${BLUE}🚀 Generating '${TARGET_DIR}' using stack ${YELLOW}${STACK_NAME}${RESET}."
 
+if [ "$HAS_GUM" = true ]; then
+    gum spin --spinner dot --spinner.foreground="99" --title.foreground="220" \
+        --title "Generating AI-ready workspace..." -- sleep 0.6
+fi
+
 # Create core structure
 mkdir -p "$TARGET_DIR/.ai"
 mkdir -p "$TARGET_DIR/.agents/skills/code-review"
@@ -838,7 +843,9 @@ if [ "$HAS_GUM" = true ]; then
         "$(gum style --foreground 99 --bold '💡 Next Steps:')" \
         "  1. Customize $(gum style --foreground 220 '.ai/') (objectives, system-prompt, development)." \
         "  2. Review $(gum style --foreground 220 'AGENTS.md'), $(gum style --foreground 220 '.agents/skills/') and $(gum style --foreground 220 '.mcp.json')." \
-        "  3. Update or replace boilerplate files inside $(gum style --foreground 220 'src/')."
+        "  3. Update or replace boilerplate files inside $(gum style --foreground 220 'src/')." \
+        "" \
+        "$(gum style --foreground 99 --bold '🤖 Ready for AI:') Open this folder in your AI IDE/CLI — $(gum style --foreground 220 'AGENTS.md') is auto-loaded!"
     echo ""
 else
     echo -e "\n${GREEN}✨ Success! Workspace generated successfully.${RESET}"
