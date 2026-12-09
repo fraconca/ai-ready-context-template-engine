@@ -97,11 +97,11 @@ case "$STACK_CHOICE" in
         ;;
     3)
         STACK_NAME="Python (AI/Agent/Data Science)"
-        LANG_TECH="- Framework/Language: Python (v3.10+), FastAPI / LangChain / LlamaIndex"
+        LANG_TECH="- Framework/Language: Python (v3.11+), FastAPI / LangGraph / PydanticAI / Google ADK"
         DB_TECH="- Database/State: PGVector / Pinecone / ChromaDB"
         UI_TECH="- Styling/UI: Streamlit / Gradio (for simple UIs) or headless API"
-        PREREQS="- Python 3.10+\n- pip / Poetry / Conda"
-        BUILD_PROC="### Virtual Environment Setup\n\`\`\`bash\npython -m venv .venv\nsource .venv/bin/activate  # On Windows: .venv\\\\Scripts\\\\activate\npip install -r requirements.txt\n\`\`\`\n\n### Running Application\n\`\`\`bash\npython main.py\n\`\`\`"
+        PREREQS="- Python 3.11+\n- uv (recommended) or pip / Poetry"
+        BUILD_PROC="### Virtual Environment Setup\n\`\`\`bash\nuv venv && source .venv/bin/activate\nuv pip install -r requirements.txt\n\`\`\`\n\n### Running Application\n\`\`\`bash\npython main.py\n\`\`\`"
         TEST_PROC="- Testing framework: pytest (\`pytest\`)\n- Linting: ruff or flake8 / black"
         GITIGNORE_EXTRA="__pycache__/\n*.py[cod]\n*$py.class\n.venv/\nvenv/\nENV/\n.env\n.pytest_cache/"
         ;;
@@ -147,10 +147,10 @@ case "$STACK_CHOICE" in
         ;;
     8)
         STACK_NAME=".NET (C# / Web API)"
-        LANG_TECH="- Framework/Language: C# / .NET (v8.0), ASP.NET Core Web API"
+        LANG_TECH="- Framework/Language: C# / .NET (v9.0+ / LTS), ASP.NET Core Web API"
         DB_TECH="- Database/State: SQL Server / PostgreSQL / SQLite / Entity Framework Core"
         UI_TECH="- Styling/UI: Headless JSON API"
-        PREREQS="- .NET SDK 8.0+"
+        PREREQS="- .NET SDK 9.0+"
         BUILD_PROC="### Build Procedures\n\`\`\`bash\ndotnet build\n\`\`\`\n\n### Running Application\n\`\`\`bash\ndotnet run --project src/\n\`\`\`"
         TEST_PROC="- Testing framework: xUnit or NUnit, Moq (\`dotnet test\`)\n- Code Quality: Roslyn Analyzers / EditorConfig"
         GITIGNORE_EXTRA="bin/\nobj/\n*.user\n*.suo\n*.userosscache\n*.sln.docstates\n.vs/\n.env"
@@ -191,6 +191,7 @@ echo -e "\n${BLUE}🚀 Generating workspace in '${TARGET_DIR}' using stack: ${YE
 
 # Create core structure
 mkdir -p "$TARGET_DIR/.ai"
+mkdir -p "$TARGET_DIR/.agents/skills/code-review"
 mkdir -p "$TARGET_DIR/.well-known"
 mkdir -p "$TARGET_DIR/src"
 
@@ -224,6 +225,53 @@ cat << EOF > "$TARGET_DIR/llms.txt"
 EOF
 
 cp "$TARGET_DIR/llms.txt" "$TARGET_DIR/.well-known/llms-full.txt"
+
+# Write AGENTS.md
+cat << EOF > "$TARGET_DIR/AGENTS.md"
+# AGENTS.md
+
+This repository uses a structured, single-responsibility AI context architecture under \`.ai/\` and \`llms.txt\`.
+
+## Core Context (Read First)
+- **Objectives & Scope**: \`.ai/objectives.md\` — Product vision, core features, and out-of-scope boundaries.
+- **Architecture & Rules**: \`.ai/system-prompt.md\` — Tech stack, coding standards, and constraints.
+- **Development Workflow**: \`.ai/development.md\` — Prerequisites, build/run commands, and testing protocols.
+- **Project Ledger**: \`.ai/changelog.md\` — Current status, version history, and immediate next steps.
+
+## Modular Skills & Tools
+- **Agent Skills**: \`.agents/skills/\` — On-demand, task-specific workflows (\`SKILL.md\`).
+- **MCP Servers**: \`.mcp.json\` — Model Context Protocol server configuration (when enabled).
+EOF
+
+# Write .mcp.json
+cat << EOF > "$TARGET_DIR/.mcp.json"
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+      "disabled": true
+    }
+  }
+}
+EOF
+
+# Write .agents/skills/code-review/SKILL.md
+cat << EOF > "$TARGET_DIR/.agents/skills/code-review/SKILL.md"
+---
+name: code-review
+description: Standard code review checklist aligned with .ai/system-prompt.md and .ai/objectives.md.
+---
+
+# Code Review Skill
+
+When reviewing or finalizing code changes in this repository:
+
+1. **Scope & Objectives**: Verify changes align with \`.ai/objectives.md\` and do not introduce out-of-scope features.
+2. **Standards**: Check adherence to \`.ai/system-prompt.md\` (modularity, error handling, no placeholder \`// TODO\`s).
+3. **Verification**: Run the test/build commands defined in \`.ai/development.md\` and confirm they pass.
+4. **Ledger**: Update \`.ai/changelog.md\` with completed tasks or updated next steps.
+EOF
 
 # Write .env.example
 cat << EOF > "$TARGET_DIR/.env.example"

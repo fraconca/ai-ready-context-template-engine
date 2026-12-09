@@ -24,10 +24,17 @@ By enforcing an English-first, LLM-indexed folder structure (`llms.txt` + `.ai/`
 ```text
 .
 ├── .env.example             # Standardized environment variables blueprint
-├── llms.txt                 # Universal entry point & index for LLM crawlers
+├── .mcp.json                # Model Context Protocol (MCP) server configuration
+├── AGENTS.md                # Universal entry point for coding agents (Codex, Cursor, Copilot, etc.)
+├── llms.txt                 # Universal entry point & index for LLM web crawlers
 ├── README.md                # Human-centric project documentation
+├── .agents/
+│   └── skills/              # Modular, on-demand Agent Skills (SKILL.md)
+├── .claude/
+│   └── settings.json        # Claude Code permissions & settings
 ├── .well-known/
 │   └── llms-full.txt        # Full expanded context index for automated tooling
+├── .*ignore                 # Context boundaries (.cursorignore, .geminiignore, .antigravityignore, etc.)
 └── .ai/                     # Centralized AI Knowledge Engine
     ├── changelog.md         # Project ledger, version history, and active Todo state
     ├── development.md       # Environment setup, build instructions, and testing protocols
@@ -43,12 +50,12 @@ The generator script comes pre-configured with optimized context files (`system-
 
 1. **Standard / Static HTML, CSS, JS** — General-purpose, static site skeleton.
 2. **TypeScript / Next.js** — Next.js (App Router), React, Tailwind CSS, TypeScript, and developer tools.
-3. **Python (AI/Agent/Data Science)** — FastAPI, Uvicorn, LangChain, OpenAI, Dotenv, and `.venv` templates.
+3. **Python (AI/Agent/Data Science)** — FastAPI, Uvicorn, LangGraph, PydanticAI, Google ADK, `uv`, and `.venv` templates.
 4. **Go (Golang)** — Basic HTTP server, routing, and `go.mod` module setup.
 5. **Node.js (Backend / Express / Fastify)** — Express.js server, dotenv setup, and Nodemon for fast hot-reload.
 6. **PHP (Laravel / Vanilla)** — Composer project file, public index router, and PSR-4 App namespaces.
 7. **Java (Spring Boot / Maven)** — Maven standard structure, Spring Web, and parent Pom configurations.
-8. **.NET (C# / Web API)** — .NET Core 8.0 Minimal APIs, Web SDK, and C# compilation configurations.
+8. **.NET (C# / Web API)** — .NET 9.0+ / LTS Minimal APIs, Web SDK, and C# compilation configurations.
 9. **Ruby (Rails / Sinatra)** — Sinatra Web API, Gemfile, and Bundler configuration.
 10. **Liquid (Shopify Storefront)** — Shopify Theme structure with Skeleton Theme.
 
@@ -106,8 +113,8 @@ Before starting your development cycle, update these files with your specific pr
 
 ## ❓ FAQ (Frequently Asked Questions)
 
-#### Why use the `llms.txt` standard instead of other custom formats (like `AGENTS.md`)?
-`llms.txt` is an emerging, industry-wide standard (proposed by Answer.ai) for serving clean, LLM-crawlable context at root endpoints. Automated tools, web crawlers, and AI agents naturally check for `/llms.txt` and `/.well-known/llms-full.txt`. By aligning with this format, your repository becomes universally readable by any agent out of the box, without relying on proprietary structures.
+#### Why use both `AGENTS.md` and `llms.txt`?
+`AGENTS.md` is the open industry standard for **coding agents** (Codex, Cursor, Copilot, Gemini CLI, Claude Code), while `llms.txt` and `/.well-known/llms-full.txt` remain the standard for **LLM web crawlers and documentation indexing**. By keeping `.ai/` as the single source of truth and pointing both `AGENTS.md` and `llms.txt` to it, your repository works seamlessly across every tool without duplicating rules.
 
 #### What is the difference between using this vs. `.cursorrules`, `claude.md`, or one giant prompt?
 * **No Redundancy:** We consolidate persona and stack rules under `.ai/system-prompt.md` (replacing the need for a separate `agent.md` or multiple fragmented prompt files) to keep context concise.
