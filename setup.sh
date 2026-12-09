@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Set terminal window title
+if [ -t 1 ]; then
+    printf '\033]0;AI Workspace Template\007'
+fi
+
 # --- Color Definitions for Premium UI ---
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
