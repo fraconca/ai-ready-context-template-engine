@@ -22,7 +22,12 @@ Run the interactive setup wizard directly from any project directory:
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
 ```
-![Running](./ai-ready-context-template-engine-play.gif)
+![Running](./ai-ready-context-template-engine-play.gif)s
+
+<video width="100%" height="" controls>
+  <source src="https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/ai-ready-context-template-engine-play.mp4" type="video/mp4">
+  Seu navegador não suporta a tag de vídeo.
+</video>
 
 For frequent use, save a permanent alias in your shell config (`~/.zshrc` on macOS or `~/.bashrc` on Linux):
 
