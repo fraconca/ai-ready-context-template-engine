@@ -283,7 +283,7 @@ case "$STACK_CHOICE" in
         ;;
 esac
 
-echo -e "\n${BLUE}🚀 Generating workspace in '${TARGET_DIR}' using stack: ${YELLOW}${STACK_NAME}${RESET}..."
+echo -e "\n${BLUE}🚀 Generating '${TARGET_DIR}' using stack ${YELLOW}${STACK_NAME}${RESET}."
 
 # Create core structure
 mkdir -p "$TARGET_DIR/.ai"
@@ -816,21 +816,21 @@ if [[ "$GIT_CHOICE" =~ ^[Yy]$ ]]; then
     if [ "$TARGET_DIR" = "." ]; then
         if [ ! -d ".git" ]; then
             git init
-            echo -e "${GREEN}✓ Initialized Git repository in current directory.${RESET}"
+            echo -e "${GREEN}✓ Initialized Git repo in current directory.${RESET}"
         else
-            echo -e "${BLUE}ℹ Git repository already initialized.${RESET}"
+            echo -e "${BLUE}ℹ Git repo already initialized.${RESET}"
         fi
     else
         cd "$TARGET_DIR"
         git init
         cd - > /dev/null
-        echo -e "${GREEN}✓ Initialized Git repository in '$TARGET_DIR'.${RESET}"
+        echo -e "${GREEN}✓ Initialized Git repo in '$TARGET_DIR'.${RESET}"
     fi
 fi
 
-echo -e "\n${GREEN}✨ Success! AI-Ready project workspace generated successfully. ✨${RESET}"
+echo -e "\n${GREEN}✨ Success! Workspace generated successfully.${RESET}"
 echo -e "\n${YELLOW}💡 Next Steps:${RESET}"
-echo -e "  1. Customize your AI configuration files inside the ${CYAN}.ai/${RESET} folder (objectives.md, system-prompt.md, development.md)."
-echo -e "  2. Modify, replace, or delete the temporary boilerplate files in ${CYAN}src/${RESET} to fit your actual architecture."
-echo -e "  3. Prompt your AI assistant using the initial instruction found in the generated ${CYAN}README.md${RESET} to begin!"
+echo -e "\n  1. Customize your files inside the ${CYAN}.ai/${RESET} folder. \n (objectives.md, system-prompt.md, development.md)."
+echo -e "  2. Modify, replace, or delete the temporary boilerplate files \n in ${CYAN}src/${RESET} to fit your actual architecture."
+echo -e "  3. Prompt your AI assistant using the initial instruction \n found in the generated ${CYAN}README.md${RESET} to begin!"
 echo ""
