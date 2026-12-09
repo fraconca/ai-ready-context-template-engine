@@ -14,27 +14,15 @@
 A standardized, production-ready project workspace structure optimized for **AI-Assisted Development**. This template establishes an architecture-first documentation approach, making it universally compatible with advanced AI agents, autonomous coders, and AI-powered IDEs (such as Cursor, Windsurf, Claude Projects, and OpenAI GPTs). By enforcing an English-first, LLM-indexed folder structure (`llms.txt` + `.ai/`), any AI agent can instantly ingest the repository, understand its constraints, track the changelog, and start coding immediately without hallucinating or losing context.
 
 
-## How to Run and Initialize Your Workspace
+## How to Run, Initialize and Alias (`ai-init`) Your Workspace
 
-You can initialize this structure in your local environment using the remote one-liner below:
-
-```bash
-bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
-```
-
-![Running](./ai-ready-context-template-engine-play.gif)
-
-> [!TIP]
-> **Windows Users:** Run this command inside **Git Bash** (installed automatically with Git for Windows) or **WSL** (Windows Subsystem for Linux). Standard Windows CMD and PowerShell do not support Bash scripts natively.
-
-
-## How to Run & Alias (`ai-init`)
 
 Run the interactive setup wizard directly from any project directory:
 
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
 ```
+![Running](./ai-ready-context-template-engine-play.gif)
 
 For frequent use, add an alias to your `~/.zshrc` or `~/.bashrc`:
 
@@ -43,6 +31,9 @@ alias ai-init='bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-re
 ```
 
 Then simply run `ai-init` in any folder!
+
+> [!TIP]
+> **Windows Users:** Run this command inside **Git Bash** (installed automatically with Git for Windows) or **WSL** (Windows Subsystem for Linux). Standard Windows CMD and PowerShell do not support Bash scripts natively.
 
 
 ## Supported Technology Stacks
