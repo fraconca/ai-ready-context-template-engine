@@ -828,9 +828,23 @@ if [[ "$GIT_CHOICE" =~ ^[Yy]$ ]]; then
     fi
 fi
 
-echo -e "\n${GREEN}✨ Success! Workspace generated successfully.${RESET}"
-echo -e "\n${YELLOW}💡 Next Steps:${RESET}"
-echo -e "\n  1. Customize your files inside the ${CYAN}.ai/${RESET} folder. \n (objectives.md, system-prompt.md, development.md)."
-echo -e "  2. Modify, replace, or delete the temporary boilerplate files \n in ${CYAN}src/${RESET} to fit your actual architecture."
-echo -e "  3. Prompt your AI assistant using the initial instruction \n found in the generated ${CYAN}README.md${RESET} to begin!"
-echo ""
+if [ "$HAS_GUM" = true ]; then
+    echo ""
+    gum style \
+        --foreground 255 --background 0 --border-foreground 99 --border rounded \
+        --width 64 --padding "1 2" --margin "0 0" \
+        "$(gum style --foreground 220 --bold '✨ Success! Workspace generated successfully.')" \
+        "" \
+        "$(gum style --foreground 99 --bold '💡 Next Steps:')" \
+        "  1. Customize $(gum style --foreground 220 '.ai/') (objectives, system-prompt, development)." \
+        "  2. Review $(gum style --foreground 220 'AGENTS.md'), $(gum style --foreground 220 '.agents/skills/') and $(gum style --foreground 220 '.mcp.json')." \
+        "  3. Update or replace boilerplate files inside $(gum style --foreground 220 'src/')."
+    echo ""
+else
+    echo -e "\n${GREEN}✨ Success! Workspace generated successfully.${RESET}"
+    echo -e "\n${YELLOW}💡 Next Steps:${RESET}"
+    echo -e "\n  1. Customize your files inside the ${CYAN}.ai/${RESET} folder. \n (objectives.md, system-prompt.md, development.md)."
+    echo -e "  2. Review ${CYAN}AGENTS.md${RESET}, ${CYAN}.agents/skills/${RESET} and ${CYAN}.mcp.json${RESET}."
+    echo -e "  3. Modify, replace, or delete the temporary boilerplate files \n in ${CYAN}src/${RESET} to fit your actual architecture."
+    echo ""
+fi
