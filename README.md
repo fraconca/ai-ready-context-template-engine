@@ -95,9 +95,9 @@ bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-tem
 
 ## 🤖 How to Prompt the AI Agent
 
-When sharing this folder or opening it in an AI-driven environment for the first time, paste the following baseline instruction into the agent's chat window to initialize its context:
+Modern coding agents (Codex, Cursor, Copilot, Gemini CLI, Claude Code) automatically read `AGENTS.md` at the root. If you are using a chat-only LLM or web interface, paste the baseline instruction below:
 
-> 💡 "Please read the `llms.txt` file located in the root directory to understand the project map, and strictly follow the operational guidelines inside the `.ai/` directory. Maintain the `.ai/changelog.md` file whenever a feature is completed or when goals shift."
+> 💡 "Please read `AGENTS.md` and `llms.txt` in the root directory to understand the project map, and strictly follow the operational guidelines inside `.ai/`. Maintain `.ai/changelog.md` whenever a feature is completed or goals shift."
 
 ## 🛠️ Customization Workflow
 
