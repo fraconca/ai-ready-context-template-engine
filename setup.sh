@@ -454,6 +454,88 @@ EOF
 
 # --- Generate Stack-Specific Boilerplate Source Files ---
 case "$STACK_CHOICE" in
+    1)
+        # Static HTML, CSS, JS (AI & SEO Ready)
+        cat << EOF > "$TARGET_DIR/src/index.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${PROJECT_NAME:-AI-Project}</title>
+  <meta name="description" content="Project description." />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "${PROJECT_NAME:-AI-Project}",
+    "url": "https://example.com/"
+  }
+  </script>
+</head>
+<body>
+  <main>
+    <h1>${PROJECT_NAME:-AI-Project}</h1>
+    <p>AI-ready static web workspace.</p>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
+EOF
+
+        cat << EOF > "$TARGET_DIR/src/styles.css"
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+body {
+  margin: 0;
+  padding: 2rem;
+  line-height: 1.6;
+}
+EOF
+
+        cat << EOF > "$TARGET_DIR/src/app.js"
+console.log("AI-ready static workspace initialized.");
+EOF
+
+        cat << EOF > "$TARGET_DIR/src/robots.txt"
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml
+EOF
+
+        cat << EOF > "$TARGET_DIR/src/sitemap.xml"
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://example.com/</loc>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+EOF
+
+        cat << EOF > "$TARGET_DIR/src/llms.txt"
+# ${PROJECT_NAME:-AI-Project}
+
+> Concise summary of this website for LLM crawlers.
+
+## Pages
+- [Home](https://example.com/): Main landing page.
+EOF
+        echo -e "${GREEN}✓ Generated Static HTML/CSS/JS skeleton (index.html + schema.org, robots.txt, sitemap.xml, llms.txt)${RESET}"
+        ;;
     2)
         # Next.js Boilerplate package.json
         cat << EOF > "$TARGET_DIR/package.json"
