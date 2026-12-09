@@ -72,11 +72,29 @@ The generator script comes pre-configured with optimized context files (`system-
 
 ---
 
+## 🚀 How to Run & Alias (`ai-init`)
+
+Run the interactive setup wizard directly from any project directory:
+
+```bash
+bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
+```
+
+For frequent use, add an alias to your `~/.zshrc` or `~/.bashrc`:
+
+```bash
+alias ai-init='bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)'
+```
+
+Then simply run `ai-init` in any folder!
+
+---
+
 ## How to Prompt the AI Agent
 
 Modern coding agents (Codex, Cursor, Copilot, Gemini CLI, Claude Code) automatically read `AGENTS.md` at the root. If you are using a chat-only LLM or web interface, paste the baseline instruction below:
 
-> 💡 "Please read `AGENTS.md` and `llms.txt` in the root directory to understand the project map, and strictly follow the operational guidelines inside `.ai/`. Maintain `.ai/changelog.md` whenever a feature is completed or goals shift."
+> 💡 "Please read `AGENTS.md` in the root directory to understand the project map, and strictly follow the operational guidelines inside `.ai/`. Maintain `.ai/changelog.md` whenever a feature is completed or goals shift."
 
 ## Customization Workflow
 
