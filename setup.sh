@@ -106,7 +106,7 @@ safe_read() {
 
 # 1. Ask for Project Name / Location
 if [ "$HAS_GUM" = true ]; then
-    PROJECT_NAME=$(gum input --placeholder "my-ai-project (leave empty for current dir)" --prompt "📁 Project folder: ")
+    PROJECT_NAME=$(gum input --placeholder "my-ai-project (leave empty for current dir)" --prompt "📁 Project folder: " </dev/tty)
 else
     safe_read "📁 Enter project folder name (leave empty to initialize in current directory): " PROJECT_NAME ""
 fi
@@ -134,7 +134,7 @@ if [ "$HAS_GUM" = true ]; then
         "7) Java (Spring Boot / Maven)" \
         "8) .NET (C# / Web API)" \
         "9) Ruby (Rails / Sinatra)" \
-        "10) Liquid (Shopify Storefront)")
+        "10) Liquid (Shopify Storefront)" </dev/tty)
     STACK_CHOICE="${STACK_LABEL%%)*}"
     STACK_CHOICE="${STACK_CHOICE:-1}"
 else
@@ -154,7 +154,7 @@ fi
 
 # 3. Ask for Git Initialization
 if [ "$HAS_GUM" = true ]; then
-    if gum confirm "🗂️  Initialize Git repository inside target folder?" --default=true; then
+    if gum confirm "🗂️  Initialize Git repository inside target folder?" --default=true </dev/tty; then
         GIT_CHOICE="y"
     else
         GIT_CHOICE="n"
