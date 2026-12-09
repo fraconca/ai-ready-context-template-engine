@@ -823,16 +823,16 @@ if [ "$HAS_GUM" = true ]; then
         "$(gum style --foreground 220 --bold '✨ Success! Workspace generated successfully.')" \
         "" \
         "$(gum style --foreground 99 --bold '💡 Next Steps:')" \
-        "  1. Customize $(gum style --foreground 220 '.ai/') (objectives, system-prompt, development)." \
+        "  1. Customize $(gum style --foreground 220 '.ai/') files." \
         "  2. Review $(gum style --foreground 220 'AGENTS.md'), $(gum style --foreground 220 '.agents/skills/') and $(gum style --foreground 220 '.mcp.json')." \
         "  3. Update or replace boilerplate files inside $(gum style --foreground 220 'src/')." \
         "" \
-        "$(gum style --foreground 99 --bold '🤖 Ready for AI:') Open this folder in your AI IDE/CLI — $(gum style --foreground 220 'AGENTS.md') is auto-loaded!"
+        "$(gum style --foreground 99 --bold '🤖 Ready for AI!') Open this folder in your AI IDE/CLI — $(gum style --foreground 220 'AGENTS.md') is auto-loaded!"
     echo ""
 else
-    echo -e "\n${GREEN}✨ Success! Workspace generated successfully.${RESET}"
-    echo -e "\n${YELLOW}💡 Next Steps:${RESET}"
-    echo -e "\n  1. Customize your files inside the ${CYAN}.ai/${RESET} folder. \n (objectives.md, system-prompt.md, development.md)."
+    echo -e "\n${GREEN}SUCCESS!${RESET}"
+    echo -e "\n${YELLOW}💡 Next Steps:\n${RESET}"
+    echo -e "\n  1. Customize ${CYAN}.ai/${RESET} folder. \n (objectives.md, system-prompt.md, development.md)."
     echo -e "  2. Review ${CYAN}AGENTS.md${RESET}, ${CYAN}.agents/skills/${RESET} and ${CYAN}.mcp.json${RESET}."
     echo -e "  3. Modify, replace, or delete the temporary boilerplate files \n in ${CYAN}src/${RESET} to fit your actual architecture."
     echo ""
