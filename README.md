@@ -15,7 +15,40 @@
 
 A standardized, production-ready project workspace structure optimized for **AI-Assisted Development**. This template establishes an architecture-first documentation approach, making it universally compatible with advanced AI agents, autonomous coders, and AI-powered IDEs (such as Cursor, Windsurf, Claude Projects, and OpenAI GPTs).
 
-By enforcing an English-first, LLM-indexed folder structure (`llms.txt` + `.ai/`), any AI agent can instantly ingest the repository, understand its constraints, track the changelog, and start coding immediately without hallucinating or losing context. 🚀
+By enforcing an English-first, LLM-indexed folder structure (`llms.txt` + `.ai/`), any AI agent can instantly ingest the repository, understand its constraints, track the changelog, and start coding immediately without hallucinating or losing context.
+
+![Running](./ai-ready-context-template-engine-play.gif)
+
+---
+
+## How to Run and Initialize Your Workspace
+
+You can initialize this structure in your local environment using the remote one-liner below:
+
+```bash
+bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
+```
+
+> [!TIP]
+> **Windows Users:** Run this command inside **Git Bash** (installed automatically with Git for Windows) or **WSL** (Windows Subsystem for Linux). Standard Windows CMD and PowerShell do not support Bash scripts natively.
+
+---
+
+
+## 🔌 Supported Technology Stacks
+
+The generator script comes pre-configured with optimized context files (`system-prompt.md`, `development.md`, `.gitignore`) and boilerplate files for the following stacks:
+
+1. **Standard / Static HTML, CSS, JS** — General-purpose, static site skeleton.
+2. **TypeScript / Next.js** — Next.js (App Router), React, Tailwind CSS, TypeScript, and developer tools.
+3. **Python (AI/Agent/Data Science)** — FastAPI, Uvicorn, LangGraph, PydanticAI, Google ADK, `uv`, and `.venv` templates.
+4. **Go (Golang)** — Basic HTTP server, routing, and `go.mod` module setup.
+5. **Node.js (Backend / Express / Fastify)** — Express.js server, dotenv setup, and Nodemon for fast hot-reload.
+6. **PHP (Laravel / Vanilla)** — Composer project file, public index router, and PSR-4 App namespaces.
+7. **Java (Spring Boot / Maven)** — Maven standard structure, Spring Web, and parent Pom configurations.
+8. **.NET (C# / Web API)** — .NET 9.0+ / LTS Minimal APIs, Web SDK, and C# compilation configurations.
+9. **Ruby (Rails / Sinatra)** — Sinatra Web API, Gemfile, and Bundler configuration.
+10. **Liquid (Shopify Storefront)** — Shopify Theme structure with Skeleton Theme.
 
 ---
 
@@ -41,35 +74,6 @@ By enforcing an English-first, LLM-indexed folder structure (`llms.txt` + `.ai/`
 
 ---
 
-## 🔌 Supported Technology Stacks
-
-The generator script comes pre-configured with optimized context files (`system-prompt.md`, `development.md`, `.gitignore`) and boilerplate files for the following stacks:
-
-1. **Standard / Static HTML, CSS, JS** — General-purpose, static site skeleton.
-2. **TypeScript / Next.js** — Next.js (App Router), React, Tailwind CSS, TypeScript, and developer tools.
-3. **Python (AI/Agent/Data Science)** — FastAPI, Uvicorn, LangGraph, PydanticAI, Google ADK, `uv`, and `.venv` templates.
-4. **Go (Golang)** — Basic HTTP server, routing, and `go.mod` module setup.
-5. **Node.js (Backend / Express / Fastify)** — Express.js server, dotenv setup, and Nodemon for fast hot-reload.
-6. **PHP (Laravel / Vanilla)** — Composer project file, public index router, and PSR-4 App namespaces.
-7. **Java (Spring Boot / Maven)** — Maven standard structure, Spring Web, and parent Pom configurations.
-8. **.NET (C# / Web API)** — .NET 9.0+ / LTS Minimal APIs, Web SDK, and C# compilation configurations.
-9. **Ruby (Rails / Sinatra)** — Sinatra Web API, Gemfile, and Bundler configuration.
-10. **Liquid (Shopify Storefront)** — Shopify Theme structure with Skeleton Theme.
-
----
-
-## 🚀 How to Run and Initialize Your Workspace
-
-You can initialize this structure in your local environment using the remote one-liner below:
-
-```bash
-bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
-```
-
-> [!TIP]
-> **Windows Users:** Run this command inside **Git Bash** (installed automatically with Git for Windows) or **WSL** (Windows Subsystem for Linux). Standard Windows CMD and PowerShell do not support Bash scripts natively.
-
----
 
 ## 📸 Visual Step-by-Step Walkthrough
 
