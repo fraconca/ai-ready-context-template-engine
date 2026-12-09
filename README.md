@@ -1,6 +1,6 @@
 # ⚡ AI-Ready Context Template Engine
 
-<img src="./ai-ready-context-template-engine-play.gif" width="100%" alt="AI-Ready Context Template Engine" />
+<img src="./ai-ready-context-template-engine.png" width="100%" alt="AI-Ready Context Template Engine" />
 
 <div align="center">
 
@@ -19,9 +19,7 @@ A standardized, production-ready project workspace structure optimized for **AI-
 
 Run the interactive setup wizard directly from any project directory:
 
-```bash
-bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
-```
+<img src="./ai-ready-context-template-engine-play.gif" width="100%" alt="AI-Ready Context Template Engine" />
 
 For frequent use, save a permanent alias in your shell config (`~/.zshrc` on macOS or `~/.bashrc` on Linux):
 
