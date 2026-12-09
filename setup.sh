@@ -820,14 +820,14 @@ esac
 if [[ "$GIT_CHOICE" =~ ^[Yy]$ ]]; then
     if [ "$TARGET_DIR" = "." ]; then
         if [ ! -d ".git" ]; then
-            git init
+            git init -q
             echo -e "${GREEN}✓ Initialized Git repo in current directory.${RESET}"
         else
             echo -e "${BLUE}ℹ Git repo already initialized.${RESET}"
         fi
     else
         cd "$TARGET_DIR"
-        git init
+        git init -q
         cd - > /dev/null
         echo -e "${GREEN}✓ Initialized Git repo in '$TARGET_DIR'.${RESET}"
     fi
