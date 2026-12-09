@@ -293,7 +293,6 @@ fi
 # Create core structure
 mkdir -p "$TARGET_DIR/.ai"
 mkdir -p "$TARGET_DIR/.agents/skills/code-review"
-mkdir -p "$TARGET_DIR/.well-known"
 mkdir -p "$TARGET_DIR/src"
 
 # Write README.md
@@ -310,28 +309,11 @@ Instructions on how to get the project up and running locally.
 This project utilizes a structured AI Context layout. For AI agents, LLM crawlers, and advanced IDEs, please refer to \`llms.txt\` and the \`.ai/\` directory for personas, constraints, architectures, and the project ledger.
 EOF
 
-# Write llms.txt
-cat << EOF > "$TARGET_DIR/llms.txt"
-# Project Context & AI Index
-
-## Core Documentation
-- [Product Objectives](.ai/objectives.md): Mission, scope, and target audience.
-- [Architecture & Rules](.ai/system-prompt.md): Tech stack, coding standards, and constraints.
-- [Development Workflow](.ai/development.md): Build, run, and testing protocols.
-- [Project Ledger](.ai/changelog.md): Current status, version history, and next steps.
-
-## Repository Structure
-- \`.ai/\`: Centralized AI context directory.
-- \`src/\`: Main source code.
-EOF
-
-cp "$TARGET_DIR/llms.txt" "$TARGET_DIR/.well-known/llms-full.txt"
-
 # Write AGENTS.md
 cat << EOF > "$TARGET_DIR/AGENTS.md"
 # AGENTS.md
 
-This repository uses a structured, single-responsibility AI context architecture under \`.ai/\` and \`llms.txt\`.
+This repository uses a structured, single-responsibility AI context architecture under \`.ai/\`.
 
 ## Core Context (Read First)
 - **Objectives & Scope**: \`.ai/objectives.md\` — Product vision, core features, and out-of-scope boundaries.

@@ -26,14 +26,11 @@ By enforcing an English-first, LLM-indexed folder structure (`llms.txt` + `.ai/`
 ├── .env.example             # Standardized environment variables blueprint
 ├── .mcp.json                # Model Context Protocol (MCP) server configuration
 ├── AGENTS.md                # Universal entry point for coding agents (Codex, Cursor, Copilot, etc.)
-├── llms.txt                 # Universal entry point & index for LLM web crawlers
 ├── README.md                # Human-centric project documentation
 ├── .agents/
 │   └── skills/              # Modular, on-demand Agent Skills (SKILL.md)
 ├── .claude/
 │   └── settings.json        # Claude Code permissions & settings
-├── .well-known/
-│   └── llms-full.txt        # Full expanded context index for automated tooling
 ├── .*ignore                 # Context boundaries (.cursorignore, .geminiignore, .antigravityignore, etc.)
 └── .ai/                     # Centralized AI Knowledge Engine
     ├── changelog.md         # Project ledger, version history, and active Todo state
@@ -113,8 +110,8 @@ Before starting your development cycle, update these files with your specific pr
 
 ## ❓ FAQ (Frequently Asked Questions)
 
-#### Why use both `AGENTS.md` and `llms.txt`?
-`AGENTS.md` is the open industry standard for **coding agents** (Codex, Cursor, Copilot, Gemini CLI, Claude Code), while `llms.txt` and `/.well-known/llms-full.txt` remain the standard for **LLM web crawlers and documentation indexing**. By keeping `.ai/` as the single source of truth and pointing both `AGENTS.md` and `llms.txt` to it, your repository works seamlessly across every tool without duplicating rules.
+#### Why use `AGENTS.md` instead of `llms.txt` or `.cursorrules`?
+`AGENTS.md` is the open industry standard for **coding agents** (Codex, Cursor, Copilot, Gemini CLI, Claude Code). By keeping `.ai/` as the single source of truth and pointing `AGENTS.md` to it, your repository works seamlessly across every tool without duplicating rules or maintaining fragmented files.
 
 #### What is the difference between using this vs. `.cursorrules`, `claude.md`, or one giant prompt?
 * **No Redundancy:** We consolidate persona and stack rules under `.ai/system-prompt.md` (replacing the need for a separate `agent.md` or multiple fragmented prompt files) to keep context concise.

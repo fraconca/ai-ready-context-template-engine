@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository uses a structured, single-responsibility AI context architecture under `.ai/` and `llms.txt`.
+This repository uses a structured, single-responsibility AI context architecture under `.ai/`.
 
 ## Core Context (Read First)
 - **Objectives & Scope**: `.ai/objectives.md` — Product vision, core features, and out-of-scope boundaries.
