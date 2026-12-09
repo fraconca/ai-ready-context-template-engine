@@ -1,8 +1,8 @@
 # ⚡ AI-Ready Context Template Engine
 
-<div align="center">
+https://github.com/fraconca/ai-ready-context-template-engine/raw/main/ai-ready-context-template-engine-play.mp4
 
-![AI-Ready Context Template Engine](./ai-ready-context-template-engine.png)
+<div align="center">
 
 [![MIT License](https://img.shields.io/github/license/fraconca/ai-ready-context-template-engine?style=for-the-badge&color=5D3FD3)](LICENSE)
 [![Latest Release](https://img.shields.io/github/v/release/fraconca/ai-ready-context-template-engine?style=for-the-badge&color=00c853)](https://github.com/fraconca/ai-ready-context-template-engine/releases)
@@ -22,12 +22,7 @@ Run the interactive setup wizard directly from any project directory:
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh)
 ```
-![Running](./ai-ready-context-template-engine-play.gif)s
-
-<video width="100%" height="" controls>
-  <source src="https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/ai-ready-context-template-engine-play.mp4" type="video/mp4">
-  Seu navegador não suporta a tag de vídeo.
-</video>
+![Running](./ai-ready-context-template-engine-play.gif)
 
 For frequent use, save a permanent alias in your shell config (`~/.zshrc` on macOS or `~/.bashrc` on Linux):
 
