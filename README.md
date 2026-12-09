@@ -1,4 +1,4 @@
-# 🤖 AI-Ready Context Template Engine ⚡
+# ⚡ AI-Ready Context Template Engine
 
 <div align="center">
 
@@ -13,9 +13,7 @@
 
 ---
 
-A standardized, production-ready project workspace structure optimized for **AI-Assisted Development**. This template establishes an architecture-first documentation approach, making it universally compatible with advanced AI agents, autonomous coders, and AI-powered IDEs (such as Cursor, Windsurf, Claude Projects, and OpenAI GPTs).
-
-By enforcing an English-first, LLM-indexed folder structure (`llms.txt` + `.ai/`), any AI agent can instantly ingest the repository, understand its constraints, track the changelog, and start coding immediately without hallucinating or losing context.
+A standardized, production-ready project workspace structure optimized for **AI-Assisted Development**. This template establishes an architecture-first documentation approach, making it universally compatible with advanced AI agents, autonomous coders, and AI-powered IDEs (such as Cursor, Windsurf, Claude Projects, and OpenAI GPTs). By enforcing an English-first, LLM-indexed folder structure (`llms.txt` + `.ai/`), any AI agent can instantly ingest the repository, understand its constraints, track the changelog, and start coding immediately without hallucinating or losing context.
 
 ![Running](./ai-ready-context-template-engine-play.gif)
 
@@ -35,7 +33,7 @@ bash <(curl -sSL https://raw.githubusercontent.com/fraconca/ai-ready-context-tem
 ---
 
 
-## 🔌 Supported Technology Stacks
+## Supported Technology Stacks
 
 The generator script comes pre-configured with optimized context files (`system-prompt.md`, `development.md`, `.gitignore`) and boilerplate files for the following stacks:
 
@@ -52,7 +50,7 @@ The generator script comes pre-configured with optimized context files (`system-
 
 ---
 
-## 🗂️ Workspace Architecture
+## Workspace Architecture
 
 ```text
 .
@@ -74,33 +72,13 @@ The generator script comes pre-configured with optimized context files (`system-
 
 ---
 
-
-## 📸 Visual Step-by-Step Walkthrough
-
-#### Step 1: Running the generator
-![Step 1: Running the generator](./steps/step-01.png)
-
-#### Step 2: Selecting your tech stack
-![Step 2: Selecting your tech stack](./steps/step-02.png)
-
-#### Step 3: Git repository initialization option
-![Step 3: Git repository initialization option](./steps/step-03.png)
-
-#### Step 4: Workspace generation success
-![Step 4: Workspace generation success](./steps/step-04.png)
-
-#### Step 5: Generated directory structure
-![Step 5: Generated directory structure](./steps/step-05-final-directory.png)
-
----
-
-## 🤖 How to Prompt the AI Agent
+## How to Prompt the AI Agent
 
 Modern coding agents (Codex, Cursor, Copilot, Gemini CLI, Claude Code) automatically read `AGENTS.md` at the root. If you are using a chat-only LLM or web interface, paste the baseline instruction below:
 
 > 💡 "Please read `AGENTS.md` and `llms.txt` in the root directory to understand the project map, and strictly follow the operational guidelines inside `.ai/`. Maintain `.ai/changelog.md` whenever a feature is completed or goals shift."
 
-## 🛠️ Customization Workflow
+## Customization Workflow
 
 Before starting your development cycle, update these files with your specific project details:
 1. **`.ai/system-prompt.md`**: Define your exact tech stack and style guidelines.
@@ -112,7 +90,7 @@ Before starting your development cycle, update these files with your specific pr
 
 ---
 
-## ❓ FAQ (Frequently Asked Questions)
+## FAQ (Frequently Asked Questions)
 
 #### Why use `AGENTS.md` instead of `llms.txt` or `.cursorrules`?
 `AGENTS.md` is the open industry standard for **coding agents** (Codex, Cursor, Copilot, Gemini CLI, Claude Code). By keeping `.ai/` as the single source of truth and pointing `AGENTS.md` to it, your repository works seamlessly across every tool without duplicating rules or maintaining fragmented files.
