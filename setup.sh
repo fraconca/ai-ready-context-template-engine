@@ -171,7 +171,7 @@ fi
 
 # 2. Choose Tech Stack
 if [ "$HAS_GUM" = true ]; then
-    STACK_LABEL=$(gum choose --header "Select your primary technology stack:" \
+    STACK_LABEL=$(gum choose --height 12 --header "Select your primary technology stack:" \
         "1) Standard / Static HTML, CSS, JS" \
         "2) TypeScript / Next.js" \
         "3) Python (AI/Agent/Data Science)" \
