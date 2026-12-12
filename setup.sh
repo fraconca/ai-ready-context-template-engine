@@ -1,8 +1,30 @@
 #!/bin/bash
 
+SCRIPT_VERSION="2.1.0"
+REPO_RAW_URL="https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh"
+
 # Set terminal window title
 if [ -t 1 ]; then
     printf '\033]0;AI Workspace Template\007'
+fi
+
+# --- Check for Script Updates (fast, non-blocking) ---
+if [ -t 1 ] && [ "${SKIP_UPDATE_CHECK:-0}" != "1" ] && command -v curl >/dev/null 2>&1; then
+    REMOTE_VERSION=$(curl -sSL --connect-timeout 2 --max-time 3 "$REPO_RAW_URL" 2>/dev/null | grep -m1 '^SCRIPT_VERSION=' | cut -d'"' -f2)
+    if [ -n "$REMOTE_VERSION" ] && [ "$REMOTE_VERSION" != "$SCRIPT_VERSION" ]; then
+        echo ""
+        echo "🔄 Update available: v${REMOTE_VERSION} (current: v${SCRIPT_VERSION})"
+        printf "Do you want to update and run the new version? (y/n) [default: y]: "
+        read -r UPDATE_CHOICE </dev/tty 2>/dev/null || UPDATE_CHOICE="n"
+        UPDATE_CHOICE="${UPDATE_CHOICE:-y}"
+        if [[ "$UPDATE_CHOICE" =~ ^[Yy]$ ]]; then
+            if [ -f "$0" ] && [ -w "$0" ]; then
+                curl -sSL "$REPO_RAW_URL" -o "$0" && chmod +x "$0" && SKIP_UPDATE_CHECK=1 exec bash "$0" "$@"
+            else
+                SKIP_UPDATE_CHECK=1 exec bash <(curl -sSL "$REPO_RAW_URL")
+            fi
+        fi
+    fi
 fi
 
 # --- Color Definitions for Premium UI ---
