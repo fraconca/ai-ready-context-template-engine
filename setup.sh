@@ -156,7 +156,8 @@ if [ "$HAS_GUM" = true ]; then
         "7) Java (Spring Boot / Maven)" \
         "8) .NET (C# / Web API)" \
         "9) Ruby (Rails / Sinatra)" \
-        "10) Liquid (Shopify Storefront)" </dev/tty)
+        "10) Liquid (Shopify Storefront)" \
+        "11) [NEW] Chrome Extension (Manifest V3)" </dev/tty)
     STACK_CHOICE="${STACK_LABEL%%)*}"
     STACK_CHOICE="${STACK_CHOICE:-1}"
 else
@@ -171,7 +172,8 @@ else
     echo "  8) .NET (C# / Web API)"
     echo "  9) Ruby (Rails / Sinatra)"
     echo "  10) Liquid (Shopify Storefront)"
-    safe_read "Selection (1-10) [default: 1]: " STACK_CHOICE "1"
+    echo "  11) [NEW] Chrome Extension (Manifest V3)"
+    safe_read "Selection (1-11) [default: 1]: " STACK_CHOICE "1"
 fi
 
 # 3. Ask for Git Initialization
@@ -276,6 +278,40 @@ case "$STACK_CHOICE" in
         TEST_PROC="- Testing/Linting: Shopify Theme Check (\`theme-check .\`)"
         GITIGNORE_EXTRA="config/settings_data.json\n.shopify/\nnode_modules/"
         ;;
+    11)
+        if [ "$HAS_GUM" = true ]; then
+            EXT_LABEL=$(gum choose --header "Select Chrome Extension architecture:" \
+                "1) Pure Vanilla JS (Zero-build, Manifest V3)" \
+                "2) React + TypeScript + Vite (Bundled, Manifest V3)" </dev/tty)
+            EXT_MODE="${EXT_LABEL%%)*}"
+            EXT_MODE="${EXT_MODE:-1}"
+        else
+            echo -e "\n${BLUE}Select Chrome Extension architecture:${RESET}"
+            echo "  1) Pure Vanilla JS (Zero-build, Manifest V3)"
+            echo "  2) React + TypeScript + Vite (Bundled, Manifest V3)"
+            safe_read "Selection (1-2) [default: 1]: " EXT_MODE "1"
+        fi
+
+        if [ "$EXT_MODE" = "2" ]; then
+            STACK_NAME="Chrome Extension (Manifest V3 - React + Vite)"
+            LANG_TECH="- Framework/Language: TypeScript, React 18+, Vite, Chrome Extensions Manifest V3"
+            DB_TECH="- Storage/State: chrome.storage.local / chrome.storage.sync"
+            UI_TECH="- Styling/UI: Popup / Side Panel (React + CSS)"
+            PREREQS="- Node.js (v18+)\n- npm / pnpm\n- Google Chrome (chrome://extensions Developer Mode)"
+            BUILD_PROC="### Install & Build\n\`\`\`bash\nnpm install\nnpm run build\n\`\`\`\n\n### Load in Chrome\n1. Open \`chrome://extensions\`\n2. Enable **Developer mode**\n3. Click **Load unpacked** and select \`dist/\`"
+            TEST_PROC="- Typecheck: \`npx tsc --noEmit\`\n- Security: Verify MV3 CSP (no \`eval\`, no remote code, minimal permissions)"
+            GITIGNORE_EXTRA="node_modules/\ndist/\n*.zip\n.env"
+        else
+            STACK_NAME="Chrome Extension (Manifest V3 - Vanilla JS)"
+            LANG_TECH="- Framework/Language: Vanilla JavaScript (ES Modules), HTML5, CSS3, Chrome Extensions Manifest V3"
+            DB_TECH="- Storage/State: chrome.storage.local / chrome.storage.sync"
+            UI_TECH="- Styling/UI: Popup / Side Panel (Zero-build HTML/CSS)"
+            PREREQS="- Google Chrome (chrome://extensions Developer Mode)"
+            BUILD_PROC="### Load in Chrome (Zero-Build)\n1. Open \`chrome://extensions\`\n2. Enable **Developer mode**\n3. Click **Load unpacked** and select \`src/\`\n\n### Package for Chrome Web Store\n\`\`\`bash\ncd src && zip -r ../extension.zip .\n\`\`\`"
+            TEST_PROC="- Security: Verify MV3 CSP (no \`eval\`, no inline scripts, no remote code, minimal permissions)"
+            GITIGNORE_EXTRA="*.zip\n.env"
+        fi
+        ;;
     *)
         STACK_NAME="Standard / Generic"
         LANG_TECH="- Framework/Language: [Specify, e.g., TypeScript, Next.js, Go]"
@@ -285,6 +321,218 @@ case "$STACK_CHOICE" in
         BUILD_PROC="### Setup & Installation\nInstructions on how to install dependencies.\n\n### Build Procedures\nInstructions on how to compile/build the application."
         TEST_PROC="- Unit Testing: Command and framework details.\n- Integration/E2E Testing: Protocols."
         GITIGNORE_EXTRA="node_modules/\n.env\n.DS_Store"
+        ;;
+    11)
+        # Chrome Extension (Manifest V3)
+        if [ "$EXT_MODE" = "2" ]; then
+            mkdir -p "$TARGET_DIR/src/popup" "$TARGET_DIR/src/background" "$TARGET_DIR/src/content" "$TARGET_DIR/public/icons"
+            touch "$TARGET_DIR/public/icons/.gitkeep"
+
+            cat << EOF > "$TARGET_DIR/package.json"
+{
+  "name": "${PROJECT_NAME:-chrome-extension-mv3}",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "zip": "npm run build && cd dist && zip -r ../extension.zip ."
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.270",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/tsconfig.json"
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["chrome"]
+  },
+  "include": ["src"]
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/vite.config.ts"
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { resolve } from "path";
+
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    outDir: "dist",
+    rollupOptions: {
+      input: {
+        popup: resolve(__dirname, "src/popup/index.html"),
+        background: resolve(__dirname, "src/background/index.ts"),
+        content: resolve(__dirname, "src/content/index.ts")
+      },
+      output: {
+        entryFileNames: "[name].js"
+      }
+    }
+  }
+});
+EOF
+
+            cat << EOF > "$TARGET_DIR/public/manifest.json"
+{
+  "manifest_version": 3,
+  "name": "${PROJECT_NAME:-Chrome Extension MV3}",
+  "version": "0.1.0",
+  "description": "Manifest V3 Chrome Extension (React + TypeScript).",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "src/popup/index.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/index.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${PROJECT_NAME:-Extension Popup}</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="./main.tsx"></script>
+</body>
+</html>
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/main.tsx"
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/App.tsx"
+export default function App() {
+  return (
+    <main style={{ width: 320, padding: 16, fontFamily: "system-ui, sans-serif" }}>
+      <h1 style={{ fontSize: 16, margin: 0 }}>Chrome Extension MV3</h1>
+      <p style={{ fontSize: 13, opacity: 0.8 }}>React + TypeScript + Vite</p>
+    </main>
+  );
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/background/index.ts"
+chrome.runtime.onInstalled.addListener(() => {
+  console.log("Extension installed (MV3 Service Worker).");
+});
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/content/index.ts"
+console.log("MV3 Content Script loaded.");
+EOF
+            echo -e "${GREEN}✓ Generated Chrome Extension MV3 (React + TypeScript + Vite)${RESET}"
+        else
+            mkdir -p "$TARGET_DIR/src/popup" "$TARGET_DIR/src/icons"
+            touch "$TARGET_DIR/src/icons/.gitkeep"
+
+            cat << EOF > "$TARGET_DIR/src/manifest.json"
+{
+  "manifest_version": 3,
+  "name": "${PROJECT_NAME:-Chrome Extension MV3}",
+  "version": "0.1.0",
+  "description": "Manifest V3 Chrome Extension (Vanilla JS).",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup/popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/background.js"
+chrome.runtime.onInstalled.addListener(() => {
+  console.log("Extension installed (MV3 Service Worker).");
+});
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/content.js"
+console.log("MV3 Content Script loaded.");
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/popup.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${PROJECT_NAME:-Extension Popup}</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main>
+    <h1>Chrome Extension MV3</h1>
+    <p>Zero-build Vanilla JS template.</p>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/popup.css"
+body {
+  width: 320px;
+  margin: 0;
+  padding: 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+h1 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/popup.js"
+console.log("MV3 Popup initialized.");
+EOF
+            echo -e "${GREEN}✓ Generated Chrome Extension MV3 (Pure Vanilla JS)${RESET}"
+        fi
         ;;
 esac
 
@@ -883,6 +1131,218 @@ EOF
                 echo -e "${RED}❌ Failed to clone theme. Please ensure Git is installed and you have internet access.${RESET}"
                 rm -rf "$TARGET_DIR/shopify-temp"
             fi
+        fi
+        ;;
+    11)
+        # Chrome Extension (Manifest V3)
+        if [ "$EXT_MODE" = "2" ]; then
+            mkdir -p "$TARGET_DIR/src/popup" "$TARGET_DIR/src/background" "$TARGET_DIR/src/content" "$TARGET_DIR/public/icons"
+            touch "$TARGET_DIR/public/icons/.gitkeep"
+
+            cat << EOF > "$TARGET_DIR/package.json"
+{
+  "name": "${PROJECT_NAME:-chrome-extension-mv3}",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "zip": "npm run build && cd dist && zip -r ../extension.zip ."
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.270",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/tsconfig.json"
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["chrome"]
+  },
+  "include": ["src"]
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/vite.config.ts"
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { resolve } from "path";
+
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    outDir: "dist",
+    rollupOptions: {
+      input: {
+        popup: resolve(__dirname, "src/popup/index.html"),
+        background: resolve(__dirname, "src/background/index.ts"),
+        content: resolve(__dirname, "src/content/index.ts")
+      },
+      output: {
+        entryFileNames: "[name].js"
+      }
+    }
+  }
+});
+EOF
+
+            cat << EOF > "$TARGET_DIR/public/manifest.json"
+{
+  "manifest_version": 3,
+  "name": "${PROJECT_NAME:-Chrome Extension MV3}",
+  "version": "0.1.0",
+  "description": "Manifest V3 Chrome Extension (React + TypeScript).",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "src/popup/index.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/index.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${PROJECT_NAME:-Extension Popup}</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="./main.tsx"></script>
+</body>
+</html>
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/main.tsx"
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/App.tsx"
+export default function App() {
+  return (
+    <main style={{ width: 320, padding: 16, fontFamily: "system-ui, sans-serif" }}>
+      <h1 style={{ fontSize: 16, margin: 0 }}>Chrome Extension MV3</h1>
+      <p style={{ fontSize: 13, opacity: 0.8 }}>React + TypeScript + Vite</p>
+    </main>
+  );
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/background/index.ts"
+chrome.runtime.onInstalled.addListener(() => {
+  console.log("Extension installed (MV3 Service Worker).");
+});
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/content/index.ts"
+console.log("MV3 Content Script loaded.");
+EOF
+            echo -e "${GREEN}✓ Generated Chrome Extension MV3 (React + TypeScript + Vite)${RESET}"
+        else
+            mkdir -p "$TARGET_DIR/src/popup" "$TARGET_DIR/src/icons"
+            touch "$TARGET_DIR/src/icons/.gitkeep"
+
+            cat << EOF > "$TARGET_DIR/src/manifest.json"
+{
+  "manifest_version": 3,
+  "name": "${PROJECT_NAME:-Chrome Extension MV3}",
+  "version": "0.1.0",
+  "description": "Manifest V3 Chrome Extension (Vanilla JS).",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup/popup.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/background.js"
+chrome.runtime.onInstalled.addListener(() => {
+  console.log("Extension installed (MV3 Service Worker).");
+});
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/content.js"
+console.log("MV3 Content Script loaded.");
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/popup.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${PROJECT_NAME:-Extension Popup}</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main>
+    <h1>Chrome Extension MV3</h1>
+    <p>Zero-build Vanilla JS template.</p>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/popup.css"
+body {
+  width: 320px;
+  margin: 0;
+  padding: 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+h1 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+EOF
+
+            cat << EOF > "$TARGET_DIR/src/popup/popup.js"
+console.log("MV3 Popup initialized.");
+EOF
+            echo -e "${GREEN}✓ Generated Chrome Extension MV3 (Pure Vanilla JS)${RESET}"
         fi
         ;;
 esac

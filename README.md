@@ -49,6 +49,7 @@ The generator script comes pre-configured with optimized context files (`system-
 8. **.NET (C# / Web API)** — .NET 9.0+ / LTS Minimal APIs, Web SDK, and C# compilation configurations.
 9. **Ruby (Rails / Sinatra)** — Sinatra Web API, Gemfile, and Bundler configuration.
 10. **Liquid (Shopify Storefront)** — Shopify Theme structure with Skeleton Theme.
+11. **`[NEW]` Chrome Extension (Manifest V3)** — Strict MV3 CSP & security defaults with sub-options for **Pure Vanilla JS (zero-build)** or **React + TypeScript + Vite (`dist/` + `zip` build)**.
 
 
 ## Workspace Architecture
