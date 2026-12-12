@@ -1,6 +1,7 @@
 #!/bin/bash
 
 SCRIPT_VERSION="2.1.0"
+SCRIPT_RELEASE_DATE="2026-12-12"
 REPO_RAW_URL="https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh"
 
 # Set terminal window title
@@ -101,7 +102,8 @@ if [ "$HAS_GUM" = true ]; then
         --foreground 255 --background 0 --border-foreground 99 --border rounded \
         --align center --width 54 --margin "1 0" --padding "1 2" \
         "$(gum style --foreground 220 --bold 'AI-Context Workspace Template Engine')" \
-        "Initialize a standardized AI-ready project template."
+        "Initialize a standardized AI-ready project template." \
+        "$(gum style --foreground 245 "v${SCRIPT_VERSION} • ${SCRIPT_RELEASE_DATE}")"
 else
     echo -e "${GREEN}"
     echo '    ___    ____   ____                 __      '
@@ -116,6 +118,7 @@ else
     echo -e "${GREEN}        AI-Context Workspace Template Engine        ${RESET}"
     echo -e "${CYAN}====================================================${RESET}"
     echo -e "Initialize a standardized AI-ready project template."
+    echo -e "${YELLOW}v${SCRIPT_VERSION} • ${SCRIPT_RELEASE_DATE}${RESET}"
     echo ""
 fi
 
