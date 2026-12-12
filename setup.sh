@@ -150,7 +150,7 @@ safe_read() {
 
 # 1. Ask for Project Name / Location
 if [ "$HAS_GUM" = true ]; then
-    PROJECT_NAME=$(gum input --placeholder "my-ai-project (leave empty for current dir)" --prompt "📁 Project folder: " </dev/tty)
+    PROJECT_NAME=$(gum input --placeholder "my-ai-project (leave empty for current dir)" --prompt "📁 Project folder: " </dev/tty) || { echo -e "\n${YELLOW}Cancelled.${RESET}"; exit 0; }
 else
     safe_read "📁 Enter project folder name (leave empty to initialize in current directory): " PROJECT_NAME ""
 fi
@@ -179,7 +179,7 @@ if [ "$HAS_GUM" = true ]; then
         "8) .NET (C# / Web API)" \
         "9) Ruby (Rails / Sinatra)" \
         "10) Liquid (Shopify Storefront)" \
-        "11) [NEW] Chrome Extension (Manifest V3)" </dev/tty)
+        "11) [NEW] Chrome Extension (Manifest V3)" </dev/tty) || { echo -e "\n${YELLOW}Cancelled.${RESET}"; exit 0; }
     STACK_CHOICE="${STACK_LABEL%%)*}"
     STACK_CHOICE="${STACK_CHOICE:-1}"
 else
@@ -200,10 +200,15 @@ fi
 
 # 3. Ask for Git Initialization
 if [ "$HAS_GUM" = true ]; then
-    if gum confirm "🗂️  Initialize Git repository inside target folder?" --default=true </dev/tty; then
+    gum confirm "🗂️  Initialize Git repository inside target folder?" --default=true </dev/tty
+    rc=$?
+    if [ $rc -eq 0 ]; then
         GIT_CHOICE="y"
-    else
+    elif [ $rc -eq 1 ]; then
         GIT_CHOICE="n"
+    else
+        echo -e "\n${YELLOW}Cancelled.${RESET}"
+        exit 0
     fi
 else
     safe_read "🗂️  Initialize Git repository inside target folder? (y/n) [default: y]: " GIT_CHOICE "y"
@@ -304,7 +309,7 @@ case "$STACK_CHOICE" in
         if [ "$HAS_GUM" = true ]; then
             EXT_LABEL=$(gum choose --header "Select Chrome Extension architecture:" \
                 "1) Pure Vanilla JS (Zero-build, Manifest V3)" \
-                "2) React + TypeScript + Vite (Bundled, Manifest V3)" </dev/tty)
+                "2) React + TypeScript + Vite (Bundled, Manifest V3)" </dev/tty) || { echo -e "\n${YELLOW}Cancelled.${RESET}"; exit 0; }
             EXT_MODE="${EXT_LABEL%%)*}"
             EXT_MODE="${EXT_MODE:-1}"
         else
