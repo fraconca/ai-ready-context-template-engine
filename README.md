@@ -34,6 +34,18 @@ Then simply run `ai-init` in any folder, even after restarting your terminal!
 > [!TIP]
 > **Windows Users:** Run this command inside **Git Bash** (installed automatically with Git for Windows) or **WSL** (Windows Subsystem for Linux). Standard Windows CMD and PowerShell do not support Bash scripts natively.
 
+### Non-interactive mode (scripts and CI)
+
+Passing any option switches the wizard to a scripted run: no prompts, no update check and no extra tool download.
+
+```bash
+bash setup.sh --name my-project --stack 4 --no-git
+bash setup.sh --help      # all options, including --ext-mode for stack 11
+bash setup.sh --version
+```
+
+`--stack` takes the stack number from the list below (1-11). Repository checks, including generation of representative stacks in a temporary folder, run with `bash tests/check.sh`.
+
 
 ## Supported Technology Stacks
 

@@ -1,8 +1,102 @@
 #!/bin/bash
 
-SCRIPT_VERSION="2.1.2"
-SCRIPT_RELEASE_DATE="2026-12-12"
+SCRIPT_VERSION="2.2.0"
+SCRIPT_RELEASE_DATE="2026-12-15"
 REPO_RAW_URL="https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh"
+
+# --- Command line interface ---
+# Interactive by default. Passing --name, --stack, --git/--no-git or
+# --non-interactive switches to a scripted run: no prompts, no update
+# check and no gum download, which is what CI and tests use.
+NON_INTERACTIVE=0
+PROJECT_NAME=""
+STACK_CHOICE=""
+GIT_CHOICE=""
+EXT_MODE=""
+
+usage() {
+    cat <<'USAGE'
+Usage: setup.sh [options]
+
+Interactive by default. With any option below, runs without prompts.
+
+Options:
+  --name NAME        Project folder to create (default: current directory)
+  --stack N          Stack number, 1-11 (default: 1)
+                     1 static, 2 Next.js, 3 Python, 4 Go, 5 Node.js,
+                     6 PHP, 7 Java, 8 .NET, 9 Ruby, 10 Shopify Liquid,
+                     11 Chrome Extension Manifest V3
+  --ext-mode N       Chrome Extension mode for stack 11:
+                     1 vanilla JS (default), 2 React + TypeScript + Vite
+  --git              Initialize a Git repository (default)
+  --no-git           Do not initialize a Git repository
+  --non-interactive  Run with defaults, without prompts
+  --version          Print version and exit
+  -h, --help         Print this help and exit
+
+Example:
+  bash setup.sh --name my-project --stack 4 --no-git
+USAGE
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        --version)
+            echo "ai-ready-context-template-engine setup v${SCRIPT_VERSION} (${SCRIPT_RELEASE_DATE})"
+            exit 0
+            ;;
+        --name)
+            [ $# -ge 2 ] || { echo "Error: --name requires a value." >&2; usage >&2; exit 2; }
+            PROJECT_NAME="$2"; NON_INTERACTIVE=1; shift 2
+            ;;
+        --stack)
+            [ $# -ge 2 ] || { echo "Error: --stack requires a value." >&2; usage >&2; exit 2; }
+            STACK_CHOICE="$2"; NON_INTERACTIVE=1; shift 2
+            ;;
+        --ext-mode)
+            [ $# -ge 2 ] || { echo "Error: --ext-mode requires a value." >&2; usage >&2; exit 2; }
+            EXT_MODE="$2"; NON_INTERACTIVE=1; shift 2
+            ;;
+        --git)
+            GIT_CHOICE="y"; NON_INTERACTIVE=1; shift
+            ;;
+        --no-git)
+            GIT_CHOICE="n"; NON_INTERACTIVE=1; shift
+            ;;
+        --non-interactive)
+            NON_INTERACTIVE=1; shift
+            ;;
+        *)
+            echo "Error: unknown option: $1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+done
+
+if [ "$NON_INTERACTIVE" = "1" ]; then
+    STACK_CHOICE="${STACK_CHOICE:-1}"
+    GIT_CHOICE="${GIT_CHOICE:-y}"
+    EXT_MODE="${EXT_MODE:-1}"
+    case "$STACK_CHOICE" in
+        1|2|3|4|5|6|7|8|9|10|11) ;;
+        *)
+            echo "Error: --stack must be a number from 1 to 11 (got: $STACK_CHOICE)." >&2
+            exit 2
+            ;;
+    esac
+    case "$EXT_MODE" in
+        1|2) ;;
+        *)
+            echo "Error: --ext-mode must be 1 or 2 (got: $EXT_MODE)." >&2
+            exit 2
+            ;;
+    esac
+fi
 
 # Set terminal window title
 if [ -t 1 ]; then
@@ -10,7 +104,7 @@ if [ -t 1 ]; then
 fi
 
 # --- Check for Script Updates (fast, non-blocking) ---
-if [ -t 1 ] && [ "${SKIP_UPDATE_CHECK:-0}" != "1" ] && command -v curl >/dev/null 2>&1; then
+if [ "$NON_INTERACTIVE" != "1" ] && [ -t 1 ] && [ "${SKIP_UPDATE_CHECK:-0}" != "1" ] && command -v curl >/dev/null 2>&1; then
     REMOTE_VERSION=$(curl -sSL --connect-timeout 2 --max-time 3 "$REPO_RAW_URL" 2>/dev/null | grep -m1 '^SCRIPT_VERSION=' | cut -d'"' -f2)
     if [ -n "$REMOTE_VERSION" ] && [ "$REMOTE_VERSION" != "$SCRIPT_VERSION" ]; then
         echo ""
@@ -45,7 +139,7 @@ if [ -x "$GUM_CACHE_DIR/gum" ]; then
     export PATH="$GUM_CACHE_DIR:$PATH"
 fi
 
-if ! command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
+if [ "$NON_INTERACTIVE" != "1" ] && ! command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
     OS_TYPE=$(uname -s)
     ARCH_TYPE=$(uname -m)
     case "$OS_TYPE" in
@@ -76,7 +170,7 @@ if ! command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
     fi
 fi
 
-if command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
+if [ "$NON_INTERACTIVE" != "1" ] && command -v gum >/dev/null 2>&1 && [ -t 1 ]; then
     HAS_GUM=true
 fi
 
@@ -145,14 +239,16 @@ safe_read() {
     fi
 
     if [ -z "$user_val" ]; then
-        eval "$var_name=\"$default_val\""
+        printf -v "$var_name" '%s' "$default_val"
     else
-        eval "$var_name=\"$user_val\""
+        printf -v "$var_name" '%s' "$user_val"
     fi
 }
 
 # 1. Ask for Project Name / Location
-if [ "$HAS_GUM" = true ]; then
+if [ "$NON_INTERACTIVE" = "1" ]; then
+    : # PROJECT_NAME already set from --name (empty means current directory)
+elif [ "$HAS_GUM" = true ]; then
     PROJECT_NAME=$(gum input --placeholder "my-ai-project (leave empty for current dir)" --prompt "📁 Project folder: " </dev/tty) || { echo -e "\n${YELLOW}Cancelled.${RESET}"; exit 0; }
 else
     safe_read "📁 Enter project folder name (leave empty to initialize in current directory): " PROJECT_NAME ""
@@ -170,7 +266,9 @@ if [ ! -z "$PROJECT_NAME" ]; then
 fi
 
 # 2. Choose Tech Stack
-if [ "$HAS_GUM" = true ]; then
+if [ "$NON_INTERACTIVE" = "1" ]; then
+    : # STACK_CHOICE already set from --stack
+elif [ "$HAS_GUM" = true ]; then
     STACK_LABEL=$(gum choose --height 12 --header "Select your primary technology stack:" \
         "1) Standard / Static HTML, CSS, JS" \
         "2) TypeScript / Next.js" \
@@ -202,7 +300,9 @@ else
 fi
 
 # 3. Ask for Git Initialization
-if [ "$HAS_GUM" = true ]; then
+if [ "$NON_INTERACTIVE" = "1" ]; then
+    : # GIT_CHOICE already set from --git/--no-git
+elif [ "$HAS_GUM" = true ]; then
     gum confirm "🗂️  Initialize Git repository inside target folder?" --default=true </dev/tty
     rc=$?
     if [ $rc -eq 0 ]; then
@@ -309,7 +409,9 @@ case "$STACK_CHOICE" in
         GITIGNORE_EXTRA="config/settings_data.json\n.shopify/\nnode_modules/"
         ;;
     11)
-        if [ "$HAS_GUM" = true ]; then
+        if [ "$NON_INTERACTIVE" = "1" ]; then
+            : # EXT_MODE already set from --ext-mode
+        elif [ "$HAS_GUM" = true ]; then
             EXT_LABEL=$(gum choose --header "Select Chrome Extension architecture:" \
                 "1) Pure Vanilla JS (Zero-build, Manifest V3)" \
                 "2) React + TypeScript + Vite (Bundled, Manifest V3)" </dev/tty) || { echo -e "\n${YELLOW}Cancelled.${RESET}"; exit 0; }
@@ -351,218 +453,6 @@ case "$STACK_CHOICE" in
         BUILD_PROC="### Setup & Installation\nInstructions on how to install dependencies.\n\n### Build Procedures\nInstructions on how to compile/build the application."
         TEST_PROC="- Unit Testing: Command and framework details.\n- Integration/E2E Testing: Protocols."
         GITIGNORE_EXTRA="node_modules/\n.env\n.DS_Store"
-        ;;
-    11)
-        # Chrome Extension (Manifest V3)
-        if [ "$EXT_MODE" = "2" ]; then
-            mkdir -p "$TARGET_DIR/src/popup" "$TARGET_DIR/src/background" "$TARGET_DIR/src/content" "$TARGET_DIR/public/icons"
-            touch "$TARGET_DIR/public/icons/.gitkeep"
-
-            cat << EOF > "$TARGET_DIR/package.json"
-{
-  "name": "${PROJECT_NAME:-chrome-extension-mv3}",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "zip": "npm run build && cd dist && zip -r ../extension.zip ."
-  },
-  "dependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  },
-  "devDependencies": {
-    "@types/chrome": "^0.0.270",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^5.6.3",
-    "vite": "^5.4.11"
-  }
-}
-EOF
-
-            cat << EOF > "$TARGET_DIR/tsconfig.json"
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "types": ["chrome"]
-  },
-  "include": ["src"]
-}
-EOF
-
-            cat << EOF > "$TARGET_DIR/vite.config.ts"
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import { resolve } from "path";
-
-export default defineConfig({
-  plugins: [react()],
-  build: {
-    outDir: "dist",
-    rollupOptions: {
-      input: {
-        popup: resolve(__dirname, "src/popup/index.html"),
-        background: resolve(__dirname, "src/background/index.ts"),
-        content: resolve(__dirname, "src/content/index.ts")
-      },
-      output: {
-        entryFileNames: "[name].js"
-      }
-    }
-  }
-});
-EOF
-
-            cat << EOF > "$TARGET_DIR/public/manifest.json"
-{
-  "manifest_version": 3,
-  "name": "${PROJECT_NAME:-Chrome Extension MV3}",
-  "version": "0.1.0",
-  "description": "Manifest V3 Chrome Extension (React + TypeScript).",
-  "permissions": ["storage"],
-  "action": {
-    "default_popup": "src/popup/index.html"
-  },
-  "background": {
-    "service_worker": "background.js",
-    "type": "module"
-  },
-  "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self';"
-  }
-}
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/popup/index.html"
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${PROJECT_NAME:-Extension Popup}</title>
-</head>
-<body>
-  <div id="root"></div>
-  <script type="module" src="./main.tsx"></script>
-</body>
-</html>
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/popup/main.tsx"
-import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./App";
-
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/popup/App.tsx"
-export default function App() {
-  return (
-    <main style={{ width: 320, padding: 16, fontFamily: "system-ui, sans-serif" }}>
-      <h1 style={{ fontSize: 16, margin: 0 }}>Chrome Extension MV3</h1>
-      <p style={{ fontSize: 13, opacity: 0.8 }}>React + TypeScript + Vite</p>
-    </main>
-  );
-}
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/background/index.ts"
-chrome.runtime.onInstalled.addListener(() => {
-  console.log("Extension installed (MV3 Service Worker).");
-});
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/content/index.ts"
-console.log("MV3 Content Script loaded.");
-EOF
-            echo -e "${GREEN}✓ Generated Chrome Extension MV3 (React + TypeScript + Vite)${RESET}"
-        else
-            mkdir -p "$TARGET_DIR/src/popup" "$TARGET_DIR/src/icons"
-            touch "$TARGET_DIR/src/icons/.gitkeep"
-
-            cat << EOF > "$TARGET_DIR/src/manifest.json"
-{
-  "manifest_version": 3,
-  "name": "${PROJECT_NAME:-Chrome Extension MV3}",
-  "version": "0.1.0",
-  "description": "Manifest V3 Chrome Extension (Vanilla JS).",
-  "permissions": ["storage"],
-  "action": {
-    "default_popup": "popup/popup.html"
-  },
-  "background": {
-    "service_worker": "background.js",
-    "type": "module"
-  },
-  "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self';"
-  }
-}
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/background.js"
-chrome.runtime.onInstalled.addListener(() => {
-  console.log("Extension installed (MV3 Service Worker).");
-});
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/content.js"
-console.log("MV3 Content Script loaded.");
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/popup/popup.html"
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${PROJECT_NAME:-Extension Popup}</title>
-  <link rel="stylesheet" href="popup.css" />
-</head>
-<body>
-  <main>
-    <h1>Chrome Extension MV3</h1>
-    <p>Zero-build Vanilla JS template.</p>
-  </main>
-  <script type="module" src="popup.js"></script>
-</body>
-</html>
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/popup/popup.css"
-body {
-  width: 320px;
-  margin: 0;
-  padding: 16px;
-  font-family: system-ui, -apple-system, sans-serif;
-}
-h1 {
-  font-size: 16px;
-  margin: 0 0 8px;
-}
-EOF
-
-            cat << EOF > "$TARGET_DIR/src/popup/popup.js"
-console.log("MV3 Popup initialized.");
-EOF
-            echo -e "${GREEN}✓ Generated Chrome Extension MV3 (Pure Vanilla JS)${RESET}"
-        fi
         ;;
 esac
 
