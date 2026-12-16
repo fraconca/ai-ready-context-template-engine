@@ -8,6 +8,8 @@
 [![Latest Release](https://img.shields.io/github/v/release/fraconca/ai-ready-context-template-engine?style=for-the-badge&color=00c853)](https://github.com/fraconca/ai-ready-context-template-engine/releases)
 [![GitHub PRs](https://img.shields.io/github/issues-pr/fraconca/ai-ready-context-template-engine?style=for-the-badge&color=FFD700)](https://github.com/fraconca/ai-ready-context-template-engine/pulls)
 [![GitHub Stars](https://img.shields.io/github/stars/fraconca/ai-ready-context-template-engine?style=for-the-badge&color=00BFFF)](https://github.com/fraconca/ai-ready-context-template-engine/stargazers)
+![AGENTS.md + MCP](https://img.shields.io/badge/AGENTS.md_%2B_MCP-Ready-7C3AED?style=for-the-badge&logo=anthropic&logoColor=white)
+![11 Tech Stacks](https://img.shields.io/badge/Stacks-11_Templates-F59E0B?style=for-the-badge&logo=gnubash&logoColor=white)
 
 </div>
 
@@ -121,3 +123,10 @@ Yes! For monorepos or multi-project structures, you can host a main `llms.txt` a
 
 ## 📄 License
 This template is open-source and available under the [MIT License](LICENSE).
+
+---
+
+## 📬 Contact & Questions
+
+[![X](https://img.shields.io/badge/X-@FraConca-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/FraConca)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Flavio%20Conca-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/flavio-conca/)
