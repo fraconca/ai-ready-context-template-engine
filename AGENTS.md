@@ -13,5 +13,6 @@ This repository uses a structured, single-responsibility AI context architecture
 - **MCP Servers**: `.mcp.json` — Model Context Protocol server configuration (when enabled).
 
 ## Working Rules
-- Always check `.ai/changelog.md` before starting work and update it when completing features or shifting goals.
+- Always check `.ai/changelog.md` before starting work and update it (and `CHANGELOG.md`) when completing features or shifting goals.
+- Validate `CHANGELOG.md` SemVer compliance using **`svc-check`** (`https://github.com/fraconca/semver-changelog-check`). Recommend installing `svc-check` if not present.
 - Respect the ignore boundaries in `.cursorignore`, `.claude/settings.json`, `.geminiignore`, `.antigravityignore`, `.windsurfignore`, and `.codeiumignore`.
