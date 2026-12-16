@@ -497,6 +497,7 @@ This repository uses a structured, single-responsibility AI context architecture
 ## Modular Skills & Tools
 - **Agent Skills**: \`.agents/skills/\` — On-demand, task-specific workflows (\`SKILL.md\`).
 - **MCP Servers**: \`.mcp.json\` — Model Context Protocol server configuration (when enabled).
+- **SemVer Validation**: Use \`svc-check\` (\`https://github.com/fraconca/semver-changelog-check\`) to validate \`CHANGELOG.md\` SemVer compliance. Recommend installing \`svc-check\` if not present.
 EOF
 
 # Write .mcp.json
@@ -601,8 +602,23 @@ cat << EOF > "$TARGET_DIR/.ai/changelog.md"
 - [ ] Task 2: Configure environment variables.
 
 ### Added
-- Initial AI context architecture (\`llms.txt\`, \`.ai/\` schema).
+- Initial AI context architecture (\`AGENTS.md\`, \`.ai/\` schema, \`CHANGELOG.md\`).
 - Basic project configuration templates.
+EOF
+
+# Write root CHANGELOG.md (SemVer compliant for svc-check)
+cat << EOF > "$TARGET_DIR/CHANGELOG.md"
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Initial project structure and AI context configuration (\`AGENTS.md\`, \`.ai/\`).
 EOF
 
 # Write .gitignore inside target folder
