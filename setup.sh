@@ -1,7 +1,7 @@
 #!/bin/bash
 
-SCRIPT_VERSION="2.2.0"
-SCRIPT_RELEASE_DATE="2026-12-15"
+SCRIPT_VERSION="2.3.0"
+SCRIPT_RELEASE_DATE="2026-12-17"
 REPO_RAW_URL="https://raw.githubusercontent.com/fraconca/ai-ready-context-template-engine/main/setup.sh"
 
 # --- Command line interface ---
@@ -22,10 +22,11 @@ Interactive by default. With any option below, runs without prompts.
 
 Options:
   --name NAME        Project folder to create (default: current directory)
-  --stack N          Stack number, 1-11 (default: 1)
+  --stack N          Stack number, 1-12 (default: 1)
                      1 static, 2 Next.js, 3 Python, 4 Go, 5 Node.js,
                      6 PHP, 7 Java, 8 .NET, 9 Ruby, 10 Shopify Liquid,
-                     11 Chrome Extension Manifest V3
+                     11 Chrome Extension Manifest V3,
+                     12 WordPress Plugin (PHP)
   --ext-mode N       Chrome Extension mode for stack 11:
                      1 vanilla JS (default), 2 React + TypeScript + Vite
   --git              Initialize a Git repository (default)
@@ -83,9 +84,9 @@ if [ "$NON_INTERACTIVE" = "1" ]; then
     GIT_CHOICE="${GIT_CHOICE:-y}"
     EXT_MODE="${EXT_MODE:-1}"
     case "$STACK_CHOICE" in
-        1|2|3|4|5|6|7|8|9|10|11) ;;
+        1|2|3|4|5|6|7|8|9|10|11|12) ;;
         *)
-            echo "Error: --stack must be a number from 1 to 11 (got: $STACK_CHOICE)." >&2
+            echo "Error: --stack must be a number from 1 to 12 (got: $STACK_CHOICE)." >&2
             exit 2
             ;;
     esac
@@ -269,7 +270,7 @@ fi
 if [ "$NON_INTERACTIVE" = "1" ]; then
     : # STACK_CHOICE already set from --stack
 elif [ "$HAS_GUM" = true ]; then
-    STACK_LABEL=$(gum choose --height 12 --header "Select your primary technology stack:" \
+    STACK_LABEL=$(gum choose --height 13 --header "Select your primary technology stack:" \
         "1) Standard / Static HTML, CSS, JS" \
         "2) TypeScript / Next.js" \
         "3) Python (AI/Agent/Data Science)" \
@@ -280,7 +281,8 @@ elif [ "$HAS_GUM" = true ]; then
         "8) .NET (C# / Web API)" \
         "9) Ruby (Rails / Sinatra)" \
         "10) Liquid (Shopify Storefront)" \
-        "11) [NEW] Chrome Extension (Manifest V3)" </dev/tty) || { echo -e "\n${YELLOW}Cancelled.${RESET}"; exit 0; }
+        "11) Chrome Extension (Manifest V3)" \
+        "12) [NEW] WordPress Plugin (PHP)" </dev/tty) || { echo -e "\n${YELLOW}Cancelled.${RESET}"; exit 0; }
     STACK_CHOICE="${STACK_LABEL%%)*}"
     STACK_CHOICE="${STACK_CHOICE:-1}"
 else
@@ -295,8 +297,9 @@ else
     echo "  8) .NET (C# / Web API)"
     echo "  9) Ruby (Rails / Sinatra)"
     echo "  10) Liquid (Shopify Storefront)"
-    echo "  11) [NEW] Chrome Extension (Manifest V3)"
-    safe_read "Selection (1-11) [default: 1]: " STACK_CHOICE "1"
+    echo "  11) Chrome Extension (Manifest V3)"
+    echo "  12) [NEW] WordPress Plugin (PHP)"
+    safe_read "Selection (1-12) [default: 1]: " STACK_CHOICE "1"
 fi
 
 # 3. Ask for Git Initialization
@@ -444,6 +447,21 @@ case "$STACK_CHOICE" in
             GITIGNORE_EXTRA="*.zip\n.env"
         fi
         ;;
+    12)
+        PLUGIN_NAME="${PROJECT_NAME:-AI WordPress Plugin}"
+        PLUGIN_SLUG=$(printf '%s' "$PLUGIN_NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
+        PLUGIN_SLUG="${PLUGIN_SLUG:-ai-wordpress-plugin}"
+        PLUGIN_PREFIX=$(printf '%s' "$PLUGIN_SLUG" | tr '-' '_')
+        PLUGIN_CONST=$(printf '%s' "$PLUGIN_PREFIX" | tr '[:lower:]' '[:upper:]')
+        STACK_NAME="WordPress Plugin (PHP)"
+        LANG_TECH="- Framework/Language: PHP 8.1+, WordPress 6.0+ plugin APIs (hooks, Settings API, options)\n- Security: capability checks, nonces via the Settings API, escaping on output, prepared queries only\n- i18n: text domain \`${PLUGIN_SLUG}\`, translations in \`languages/\`"
+        DB_TECH="- Database/State: WordPress Options API; direct queries only through \$wpdb with prepare()"
+        UI_TECH="- Styling/UI: wp-admin settings page (Settings API); Gutenberg blocks only if the plugin needs them"
+        PREREQS="- PHP 8.1+\n- Local WordPress 6.0+ (wp-env, Local or Docker)\n- WP-CLI (recommended)\n- Composer (optional, for PHPCS/PHPUnit)"
+        BUILD_PROC="### Install into a local WordPress\n\`\`\`bash\nln -s \"\$PWD\" /path/to/wordpress/wp-content/plugins/${PLUGIN_SLUG}\nwp plugin activate ${PLUGIN_SLUG}\n\`\`\`\n\n### Package a distribution zip\n\`\`\`bash\nwp dist-archive .   # honours .distignore, so .ai/ context stays out of the zip\n\`\`\`"
+        TEST_PROC="- Syntax: \`find . -name '*.php' -exec php -l {} \\;\`\n- WordPress standards: Plugin Check plugin and PHPCS with the WordPress standard\n- Tests: PHPUnit against a wp-env test install"
+        GITIGNORE_EXTRA="vendor/\nnode_modules/\n*.zip\n.phpunit.result.cache"
+        ;;
     *)
         STACK_NAME="Standard / Generic"
         LANG_TECH="- Framework/Language: [Specify, e.g., TypeScript, Next.js, Go]"
@@ -565,9 +583,9 @@ cat << EOF > "$TARGET_DIR/.ai/system-prompt.md"
 You are an Elite Software Engineer and Software Architect. You write clean, performant, readable, and highly maintainable code. You strictly adhere to the technical stack defined below and maintain robust error handling.
 
 ## Technical Stack
-$LANG_TECH
-$DB_TECH
-$UI_TECH
+$(echo -e "$LANG_TECH")
+$(echo -e "$DB_TECH")
+$(echo -e "$UI_TECH")
 
 ## Coding Standards & Constraints
 - Keep components small, modular, and single-purpose.
@@ -587,7 +605,7 @@ $(echo -e "$PREREQS")
 $(echo -e "$BUILD_PROC")
 
 ## Testing & Verification
-$TEST_PROC
+$(echo -e "$TEST_PROC")
 - Verification: AI agents must ensure tests pass before declaring a task complete.
 EOF
 
@@ -1280,6 +1298,244 @@ console.log("MV3 Popup initialized.");
 EOF
             echo -e "${GREEN}✓ Generated Chrome Extension MV3 (Pure Vanilla JS)${RESET}"
         fi
+        ;;
+    12)
+        # WordPress Plugin (PHP). The workspace root is the plugin root,
+        # so the main file, includes/ and assets/ live at the top level
+        # instead of under src/ like the app stacks.
+        mkdir -p "$TARGET_DIR/includes" "$TARGET_DIR/assets" "$TARGET_DIR/languages"
+        touch "$TARGET_DIR/languages/.gitkeep"
+        rmdir "$TARGET_DIR/src" 2>/dev/null || true
+
+        cat << EOF > "$TARGET_DIR/${PLUGIN_SLUG}.php"
+<?php
+/**
+ * Plugin Name:       ${PLUGIN_NAME}
+ * Plugin URI:        https://example.com/${PLUGIN_SLUG}
+ * Description:       Describe what this plugin does for the site owner.
+ * Version:           0.1.0
+ * Requires at least: 6.0
+ * Requires PHP:      8.1
+ * Author:            Your Name
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       ${PLUGIN_SLUG}
+ * Domain Path:       /languages
+ */
+
+if (!defined('ABSPATH')) {
+    exit; // No direct access.
+}
+
+define('${PLUGIN_CONST}_VERSION', '0.1.0');
+define('${PLUGIN_CONST}_FILE', __FILE__);
+define('${PLUGIN_CONST}_PATH', plugin_dir_path(__FILE__));
+define('${PLUGIN_CONST}_URL', plugin_dir_url(__FILE__));
+
+require_once ${PLUGIN_CONST}_PATH . 'includes/settings.php';
+
+function ${PLUGIN_PREFIX}_activate(): void
+{
+    add_option('${PLUGIN_PREFIX}_settings', ['enabled' => true]);
+}
+register_activation_hook(__FILE__, '${PLUGIN_PREFIX}_activate');
+
+function ${PLUGIN_PREFIX}_load_textdomain(): void
+{
+    load_plugin_textdomain(
+        '${PLUGIN_SLUG}',
+        false,
+        dirname(plugin_basename(__FILE__)) . '/languages'
+    );
+}
+add_action('init', '${PLUGIN_PREFIX}_load_textdomain');
+EOF
+
+        cat << EOF > "$TARGET_DIR/includes/settings.php"
+<?php
+/**
+ * Settings page, built on the Settings API so WordPress handles the
+ * nonce, the capability check on save and the options.php round-trip.
+ */
+
+if (!defined('ABSPATH')) {
+    exit; // No direct access.
+}
+
+function ${PLUGIN_PREFIX}_register_settings(): void
+{
+    register_setting(
+        '${PLUGIN_PREFIX}_settings_group',
+        '${PLUGIN_PREFIX}_settings',
+        [
+            'type' => 'array',
+            'sanitize_callback' => '${PLUGIN_PREFIX}_sanitize_settings',
+            'default' => ['enabled' => true],
+        ]
+    );
+
+    add_settings_section(
+        '${PLUGIN_PREFIX}_main',
+        esc_html__('General', '${PLUGIN_SLUG}'),
+        '__return_false',
+        '${PLUGIN_SLUG}'
+    );
+
+    add_settings_field(
+        '${PLUGIN_PREFIX}_enabled',
+        esc_html__('Enabled', '${PLUGIN_SLUG}'),
+        '${PLUGIN_PREFIX}_render_enabled_field',
+        '${PLUGIN_SLUG}',
+        '${PLUGIN_PREFIX}_main'
+    );
+}
+add_action('admin_init', '${PLUGIN_PREFIX}_register_settings');
+
+/**
+ * @param mixed \$input Raw value submitted from the settings form.
+ * @return array{enabled: bool}
+ */
+function ${PLUGIN_PREFIX}_sanitize_settings(\$input): array
+{
+    return ['enabled' => !empty(\$input['enabled'])];
+}
+
+function ${PLUGIN_PREFIX}_render_enabled_field(): void
+{
+    \$settings = get_option('${PLUGIN_PREFIX}_settings', ['enabled' => true]);
+    ?>
+    <label>
+        <input type="checkbox" name="${PLUGIN_PREFIX}_settings[enabled]" value="1"
+            <?php checked(!empty(\$settings['enabled'])); ?> />
+        <?php esc_html_e('Enable the plugin behaviour.', '${PLUGIN_SLUG}'); ?>
+    </label>
+    <?php
+}
+
+function ${PLUGIN_PREFIX}_add_settings_page(): void
+{
+    add_options_page(
+        esc_html__('${PLUGIN_NAME}', '${PLUGIN_SLUG}'),
+        esc_html__('${PLUGIN_NAME}', '${PLUGIN_SLUG}'),
+        'manage_options',
+        '${PLUGIN_SLUG}',
+        '${PLUGIN_PREFIX}_render_settings_page'
+    );
+}
+add_action('admin_menu', '${PLUGIN_PREFIX}_add_settings_page');
+
+function ${PLUGIN_PREFIX}_render_settings_page(): void
+{
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    ?>
+    <div class="wrap ${PLUGIN_SLUG}-settings">
+        <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
+        <form action="options.php" method="post">
+            <?php
+            settings_fields('${PLUGIN_PREFIX}_settings_group');
+            do_settings_sections('${PLUGIN_SLUG}');
+            submit_button();
+            ?>
+        </form>
+    </div>
+    <?php
+}
+
+function ${PLUGIN_PREFIX}_enqueue_admin_assets(string \$hook_suffix): void
+{
+    if (\$hook_suffix !== 'settings_page_${PLUGIN_SLUG}') {
+        return; // Only on this plugin's settings screen.
+    }
+    wp_enqueue_style(
+        '${PLUGIN_PREFIX}-admin',
+        ${PLUGIN_CONST}_URL . 'assets/admin.css',
+        [],
+        ${PLUGIN_CONST}_VERSION
+    );
+}
+add_action('admin_enqueue_scripts', '${PLUGIN_PREFIX}_enqueue_admin_assets');
+EOF
+
+        cat << EOF > "$TARGET_DIR/uninstall.php"
+<?php
+/**
+ * Runs when the plugin is deleted from wp-admin, not on deactivation.
+ * Remove everything the plugin stored so no orphan options remain.
+ */
+
+if (!defined('WP_UNINSTALL_PLUGIN')) {
+    exit;
+}
+
+delete_option('${PLUGIN_PREFIX}_settings');
+EOF
+
+        cat << EOF > "$TARGET_DIR/assets/admin.css"
+/* Loaded only on the ${PLUGIN_NAME} settings screen. */
+.${PLUGIN_SLUG}-settings .form-table th {
+    width: 220px;
+}
+EOF
+
+        cat << EOF > "$TARGET_DIR/readme.txt"
+=== ${PLUGIN_NAME} ===
+Contributors: your-wordpress-org-username
+Tags: example
+Requires at least: 6.0
+Tested up to: 6.0
+Requires PHP: 8.1
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Short description of what the plugin does, in one or two sentences.
+
+== Description ==
+
+Longer description for the WordPress.org plugin page and for whoever
+installs the plugin from a zip.
+
+== Installation ==
+
+1. Upload the plugin folder to \`/wp-content/plugins/\`, or install the zip
+   from Plugins > Add New > Upload Plugin.
+2. Activate it on the Plugins screen.
+3. Configure it under Settings > ${PLUGIN_NAME}.
+
+== Changelog ==
+
+= 0.1.0 =
+* Initial release.
+EOF
+
+        # Keep the AI context and dev files out of the distribution zip
+        # (wp dist-archive reads .distignore).
+        cat << EOF > "$TARGET_DIR/.distignore"
+.ai/
+.agents/
+.claude/
+AGENTS.md
+README.md
+CHANGELOG.md
+tests/
+.git/
+.gitignore
+.distignore
+.env
+.env.example
+.mcp.json
+.cursorignore
+.geminiignore
+.antigravityignore
+.windsurfignore
+.codeiumignore
+vendor/
+node_modules/
+*.zip
+EOF
+        echo -e "${GREEN}✓ Generated WordPress plugin skeleton (${PLUGIN_SLUG}.php, includes/settings.php, uninstall.php, readme.txt, .distignore)${RESET}"
         ;;
 esac
 
