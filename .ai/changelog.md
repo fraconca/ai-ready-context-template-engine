@@ -1,5 +1,14 @@
 # Project Ledger & Changelog
 
+## [2.3.0] - 2026-12-17
+
+### Added
+- Stack 12, WordPress Plugin (PHP): plugin header with `ABSPATH` guard, Settings API page (capability check, sanitization, escaping), activation and uninstall hooks, admin CSS enqueued only on the plugin screen, WordPress.org `readme.txt` and a `.distignore` that keeps the `.ai/` context out of the distribution zip. Slug, function prefix and text domain are derived from the project name.
+- `tests/check.sh` generates stack 12 from a name with spaces and punctuation and asserts the slug-derived files, guards, `.distignore` and clean context files; generated PHP is linted with `php -l` when PHP is available.
+
+### Fixed
+- Generated `.ai/system-prompt.md` and `.ai/development.md` printed literal `\n` sequences for multi-line stack fields; they are now expanded like prerequisites and build steps already were.
+
 ## [2.2.0] - 2026-12-15
 
 ### Added

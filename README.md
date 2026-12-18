@@ -9,7 +9,7 @@
 [![GitHub PRs](https://img.shields.io/github/issues-pr/fraconca/ai-ready-context-template-engine?style=for-the-badge&color=FFD700)](https://github.com/fraconca/ai-ready-context-template-engine/pulls)
 [![GitHub Stars](https://img.shields.io/github/stars/fraconca/ai-ready-context-template-engine?style=for-the-badge&color=00BFFF)](https://github.com/fraconca/ai-ready-context-template-engine/stargazers)
 ![AGENTS.md + MCP](https://img.shields.io/badge/AGENTS.md_%2B_MCP-Ready-7C3AED?style=for-the-badge&logo=anthropic&logoColor=white)
-![11 Tech Stacks](https://img.shields.io/badge/Stacks-11_Templates-F59E0B?style=for-the-badge&logo=gnubash&logoColor=white)
+![12 Tech Stacks](https://img.shields.io/badge/Stacks-12_Templates-F59E0B?style=for-the-badge&logo=gnubash&logoColor=white)
 
 </div>
 
@@ -46,7 +46,7 @@ bash setup.sh --help      # all options, including --ext-mode for stack 11
 bash setup.sh --version
 ```
 
-`--stack` takes the stack number from the list below (1-11). Repository checks, including generation of representative stacks in a temporary folder, run with `bash tests/check.sh`.
+`--stack` takes the stack number from the list below (1-12). Repository checks, including generation of representative stacks in a temporary folder, run with `bash tests/check.sh`.
 
 
 ## Supported Technology Stacks
@@ -63,7 +63,8 @@ The generator script comes pre-configured with optimized context files (`system-
 8. **.NET (C# / Web API)** — .NET 9.0+ / LTS Minimal APIs, Web SDK, and C# compilation configurations.
 9. **Ruby (Rails / Sinatra)** — Sinatra Web API, Gemfile, and Bundler configuration.
 10. **Liquid (Shopify Storefront)** — Shopify Theme structure with Skeleton Theme.
-11. **`[NEW]` Chrome Extension (Manifest V3)** — Strict MV3 CSP & security defaults with sub-options for **Pure Vanilla JS (zero-build)** or **React + TypeScript + Vite (`dist/` + `zip` build)**.
+11. **Chrome Extension (Manifest V3)** — Strict MV3 CSP & security defaults with sub-options for **Pure Vanilla JS (zero-build)** or **React + TypeScript + Vite (`dist/` + `zip` build)**.
+12. **`[NEW]` WordPress Plugin (PHP)** — Plugin header, Settings API page with capability checks and sanitization, activation/uninstall hooks, `readme.txt` for WordPress.org and a `.distignore` that keeps the `.ai/` context out of the distribution zip. The plugin slug, function prefix and text domain are derived from the project name.
 
 
 ## Workspace Architecture

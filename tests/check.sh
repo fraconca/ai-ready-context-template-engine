@@ -123,6 +123,47 @@ else
     fail "stack 11 React generation runs"
 fi
 
+# Stack 12 derives the plugin slug from a messy project name.
+if generate "My WP Plugin!" --stack 12; then
+    WP_DIR="$WORK_DIR/My WP Plugin!"
+    check_common "$WP_DIR" "stack 12 (WordPress plugin)"
+    for f in my-wp-plugin.php includes/settings.php uninstall.php \
+             assets/admin.css readme.txt .distignore; do
+        [ -f "$WP_DIR/$f" ] \
+            && pass "stack 12 generates $f" \
+            || fail "stack 12 generates $f"
+    done
+    grep -q 'Plugin Name:.*My WP Plugin!' "$WP_DIR/my-wp-plugin.php" \
+        && grep -q 'Text Domain:.*my-wp-plugin' "$WP_DIR/my-wp-plugin.php" \
+        && grep -q "defined('ABSPATH')" "$WP_DIR/my-wp-plugin.php" \
+        && pass "stack 12 main file has header, text domain and ABSPATH guard" \
+        || fail "stack 12 main file has header, text domain and ABSPATH guard"
+    grep -q "defined('WP_UNINSTALL_PLUGIN')" "$WP_DIR/uninstall.php" \
+        && grep -q "delete_option('my_wp_plugin_settings')" "$WP_DIR/uninstall.php" \
+        && pass "stack 12 uninstall removes the plugin option" \
+        || fail "stack 12 uninstall removes the plugin option"
+    grep -q '^\.ai/$' "$WP_DIR/.distignore" \
+        && pass "stack 12 .distignore keeps .ai/ out of the zip" \
+        || fail "stack 12 .distignore keeps .ai/ out of the zip"
+    grep -q 'WordPress 6.0' "$WP_DIR/.ai/system-prompt.md" \
+        && ! grep -q '\\n' "$WP_DIR/.ai/system-prompt.md" "$WP_DIR/.ai/development.md" \
+        && pass "stack 12 context files name WordPress without literal \\n" \
+        || fail "stack 12 context files name WordPress without literal \\n"
+    if command -v php >/dev/null 2>&1; then
+        php_ok=1
+        for f in "$WP_DIR/my-wp-plugin.php" "$WP_DIR/includes/settings.php" "$WP_DIR/uninstall.php"; do
+            php -l "$f" >/dev/null 2>&1 || php_ok=0
+        done
+        [ "$php_ok" = "1" ] \
+            && pass "stack 12 generated PHP passes php -l" \
+            || fail "stack 12 generated PHP passes php -l"
+    else
+        printf 'warn php not installed, skipping php -l on generated plugin\n'
+    fi
+else
+    fail "stack 12 generation runs"
+fi
+
 if [ "$FAILURES" -gt 0 ]; then
     printf '\n%d check(s) failed.\n' "$FAILURES"
     exit 1
