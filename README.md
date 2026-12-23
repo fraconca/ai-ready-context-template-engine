@@ -48,6 +48,14 @@ bash setup.sh --version
 
 `--stack` takes the stack number from the list below (1-12). Repository checks, including generation of representative stacks in a temporary folder, run with `bash tests/check.sh`.
 
+### Verify an existing workspace
+
+`--check` audits a workspace without changing anything: it reports missing or empty AI context files (`AGENTS.md`, `llms.txt`, `.ai/`, `.mcp.json`, `CHANGELOG.md` and the rest of the generated structure), an `AGENTS.md` that no longer points at `.ai/`, an invalid `.mcp.json`, and template placeholders still waiting for real content (warnings, not failures). It exits `0` when the structure is complete, `1` when something is missing, empty or broken, and `2` on usage errors, so it can gate CI.
+
+```bash
+bash setup.sh --check my-project   # or no argument for the current directory
+```
+
 
 ## Supported Technology Stacks
 

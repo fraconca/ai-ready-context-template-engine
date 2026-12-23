@@ -1,5 +1,12 @@
 # Project Ledger & Changelog
 
+## [2.4.0] - 2026-12-23
+
+### Added
+- `--check [DIR]` read-only verification mode: reports missing or empty AI context files, an `AGENTS.md` that no longer references `.ai/objectives.md`, an invalid `.mcp.json` (parsed with `python3` when available, never installing anything) and unfilled template placeholders as warnings. Exit codes: 0 complete, 1 missing/empty/broken, 2 usage error, including combining `--check` with generation options.
+- Generated workspaces now include a root `llms.txt` index pointing at `AGENTS.md` and the `.ai/` files, which the generated README already referenced but the generator never wrote.
+- `tests/check.sh` asserts `llms.txt` and `CHANGELOG.md` in every generated stack and covers `--check` passing, warning on placeholders, failing with named missing/empty/invalid files, and both usage-error exits.
+
 ## [2.3.0] - 2026-12-17
 
 ### Added
