@@ -67,7 +67,7 @@ mkdir -p "$HOME"
 
 check_common() {
     local dir="$1" label="$2" f
-    for f in AGENTS.md README.md .mcp.json .env.example .gitignore \
+    for f in AGENTS.md llms.txt README.md CHANGELOG.md .mcp.json .env.example .gitignore \
              .ai/objectives.md .ai/system-prompt.md .ai/development.md \
              .ai/changelog.md .agents/skills/code-review/SKILL.md; do
         if [ ! -f "$dir/$f" ]; then
@@ -163,6 +163,43 @@ if generate "My WP Plugin!" --stack 12; then
 else
     fail "stack 12 generation runs"
 fi
+
+# 5. --check verifies an existing workspace, read-only
+if bash "$SETUP" --check "$WORK_DIR/static" >"$WORK_DIR/check-ok.txt" 2>&1; then
+    grep -q 'Check passed' "$WORK_DIR/check-ok.txt" \
+        && grep -q 'ok       llms.txt' "$WORK_DIR/check-ok.txt" \
+        && pass "--check passes on a generated workspace" \
+        || fail "--check passes on a generated workspace"
+else
+    fail "--check passes on a generated workspace"
+fi
+
+grep -q 'still has the template' "$WORK_DIR/check-ok.txt" \
+    && pass "--check warns about unfilled template placeholders" \
+    || fail "--check warns about unfilled template placeholders"
+
+cp -R "$WORK_DIR/static" "$WORK_DIR/broken"
+rm "$WORK_DIR/broken/.ai/objectives.md"
+: > "$WORK_DIR/broken/llms.txt"
+echo 'not json' > "$WORK_DIR/broken/.mcp.json"
+bash "$SETUP" --check "$WORK_DIR/broken" >"$WORK_DIR/check-broken.txt" 2>&1
+if [ $? -eq 1 ]; then
+    grep -q 'MISSING  .ai/objectives.md' "$WORK_DIR/check-broken.txt" \
+        && grep -q 'EMPTY    llms.txt' "$WORK_DIR/check-broken.txt" \
+        && grep -q 'INVALID  .mcp.json' "$WORK_DIR/check-broken.txt" \
+        && pass "--check exits 1 naming missing, empty and invalid files" \
+        || fail "--check exits 1 naming missing, empty and invalid files"
+else
+    fail "--check exits 1 naming missing, empty and invalid files"
+fi
+
+bash "$SETUP" --check "$WORK_DIR/does-not-exist" >/dev/null 2>&1
+[ $? -eq 2 ] && pass "--check on a missing directory exits 2" \
+             || fail "--check on a missing directory exits 2"
+
+bash "$SETUP" --check "$WORK_DIR/static" --stack 4 >/dev/null 2>&1
+[ $? -eq 2 ] && pass "--check combined with generation options exits 2" \
+             || fail "--check combined with generation options exits 2"
 
 if [ "$FAILURES" -gt 0 ]; then
     printf '\n%d check(s) failed.\n' "$FAILURES"
